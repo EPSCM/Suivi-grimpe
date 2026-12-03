@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#334155" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Suivi de grimpe" />
+  <title>Suivi de grimpe — EPS Montagne</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <style>
+    .hidden { display: none !important; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-x-0 { left: 0; right: 0; }
+    .bottom-0 { bottom: 0; }
+    .top-0 { top: 0; }
+    .z-30 { z-index: 30; }
+    .max-w-3xl { max-width: 48rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-24 { padding-bottom: 6rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mr-1 { margin-right: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .align-top { vertical-align: top; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .max-h-60 { max-height: 15rem; }
+    .h-24 { height: 6rem; }
+    .w-4 { width: 1rem; }
+    .h-4 { width: 1rem; height: 1rem; }
+    .w-6 { width: 1.5rem; }
+    .h-6 { width: 1.5rem; height: 1.5rem; }
+    .w-10 { width: 2.5rem; }
+    .h-10 { width: 2.5rem; height: 2.5rem; }
+    .w-12 { width: 3rem; }
+    .h-12 { width: 3rem; height: 3rem; }
+    .w-full { width: 100%; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; }
+    .border-2 { border-width: 2px; border-style: solid; }
+    .border-dashed { border-style: dashed; }
+    .border-b-2 { border-bottom-width: 2px; border-bottom-style: solid; }
+    .border-b-4 { border-bottom-width: 4px; border-bottom-style: solid; }
+    .border-t-4 { border-top-width: 4px; border-top-style: solid; }
+    .border-collapse { border-collapse: collapse; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .break-words { overflow-wrap: break-word; }
+    .bg-white { background-color: #ffffff; color: #0f172a; }
+    .bg-slate-50, .bg-roche-50 { background-color: #f8fafc; color: #0f172a; }
+    .bg-slate-100, .bg-roche-100 { background-color: #f1f5f9; color: #0f172a; }
+    .bg-slate-200, .bg-roche-200 { background-color: #e2e8f0; color: #0f172a; }
+    .bg-slate-600, .bg-roche-600 { background-color: #475569; color: #ffffff; }
+    .bg-slate-700, .bg-roche-700 { background-color: #334155; color: #ffffff; }
+    .bg-slate-800, .bg-roche-800 { background-color: #1e293b; color: #ffffff; }
+    .bg-slate-900, .bg-roche-900 { background-color: #0f172a; color: #ffffff; }
+    .text-white { color: #ffffff; }
+    .text-slate-200, .text-roche-200 { color: #e2e8f0; }
+    .text-slate-400, .text-roche-400 { color: #94a3b8; }
+    .text-slate-500, .text-roche-500 { color: #64748b; }
+    .text-slate-600, .text-roche-600 { color: #475569; }
+    .text-slate-700, .text-roche-700 { color: #334155; }
+    .text-slate-800, .text-roche-800 { color: #1e293b; }
+    .text-slate-900, .text-roche-900 { color: #0f172a; }
+    .border-slate-200, .border-roche-200 { border-color: #e2e8f0; }
+    .border-slate-300, .border-roche-300 { border-color: #cbd5e1; }
+    .border-slate-900, .border-roche-900 { border-color: #0f172a; }
+    .bg-emerald-100 { background-color: #d1fae5; color: #065f46; }
+    .bg-emerald-300 { background-color: #6ee7b7; color: #064e3b; }
+    .bg-emerald-400 { background-color: #34d399; color: #0f172a; }
+    .bg-emerald-500 { background-color: #10b981; color: #ffffff; }
+    .text-emerald-700 { color: #047857; }
+    .text-emerald-800 { color: #065f46; }
+    .bg-amber-100 { background-color: #fef3c7; color: #78350f; }
+    .bg-amber-300 { background-color: #fcd34d; color: #0f172a; }
+    .bg-sky-300 { background-color: #7dd3fc; color: #0f172a; }
+    .bg-rose-100 { background-color: #ffe4e6; color: #881337; }
+    .bg-rose-500 { background-color: #f43f5e; color: #ffffff; }
+    .text-rose-700 { color: #be123c; }
+    .text-rose-800 { color: #9f1239; }
+    .bg-gradient-to-r { background-image: linear-gradient(90deg, #ef4444, #f59e0b, #10b981); }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.15); }
+    .ring-4 { outline: 3px solid #f59e0b; outline-offset: 1px; }
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .sm\:grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+      .sm\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:flex-nowrap { flex-wrap: nowrap; }
+      .sm\:items-center { align-items: center; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-13 { grid-template-columns: repeat(13, minmax(0, 1fr)); }
+    }
+  </style>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(100, 116, 139, 0.16) 0, transparent 28%),
+        radial-gradient(circle at 88% 18%, rgba(71, 85, 105, 0.14) 0, transparent 32%),
+        linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    button, select, input {
+      font-family: inherit;
+    }
+    .pop-card {
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 4px 4px 0px #0f172a;
+      border-radius: 1rem;
+    }
+    .pop-btn {
+      border: 3px solid #0f172a;
+      box-shadow: 3px 3px 0px #0f172a;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+    .pop-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #0f172a;
+    }
+    .pop-pill {
+      border: 2.5px solid #0f172a;
+      box-shadow: 2px 2px 0px #0f172a;
+      cursor: pointer;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-block {
+        display: block !important;
+      }
+      .pop-card, .pop-pill {
+        box-shadow: none !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+    }
+    .print-only-block {
+      display: none;
+    }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- En-tête Montagne & Pop -->
+  <header class="no-print sticky top-0 z-30 bg-roche-800 text-white border-b-4 border-roche-900 px-3 py-2.5 shadow-md">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-roche-200 text-roche-900 border-2 border-roche-900 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20l6.5-11 4.5 7 3-5 4 9H3z"/>
+            <circle cx="17" cy="5" r="2"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5 font-black text-base sm:text-lg tracking-tight truncate">
+            <span>🧗‍♂️ Suivi de grimpe</span>
+            <span class="text-xs bg-roche-600 px-2 py-0.5 rounded-full border border-roche-300">🏔️ EPS</span>
+          </div>
+          <div id="headerStatusSub" class="text-[11px] text-roche-200 truncate">
+            Synchro auto distante • Hors-ligne prêt
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="netBadge" class="pop-pill text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-400 text-roche-900">
+          ● Auto
+        </span>
+        <button type="button" id="lockOrUnlockBtn" class="pop-btn text-xs font-black px-2.5 py-1.5 rounded-lg bg-amber-300 text-roche-900">
+          🔒 Prof
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Zone principale -->
+  <main class="max-w-3xl mx-auto px-3 pt-3 space-y-3">
+
+    <!-- Bandeau d'état sync / hors-ligne / message -->
+    <div id="toastBanner" class="no-print hidden pop-card px-3.5 py-2.5 bg-amber-100 text-roche-900 text-sm font-bold flex items-center justify-between gap-2">
+      <span id="toastText"></span>
+      <button type="button" id="closeToastBtn" class="text-xs font-black px-2 py-0.5 rounded bg-white border-2 border-roche-900">✕</button>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- VUE 1 : GRIMPER (ACCÈS ÉLÈVE IMMÉDIAT)                      -->
+    <!-- ========================================================== -->
+    <section id="view-grimpe" class="no-print space-y-3">
+
+      <!-- Sélection Classe / Élève / Séance -->
+      <div class="pop-card p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-black text-base flex items-center gap-1.5">
+            <span>🧗‍♀️ Saisie sur le mur</span>
+          </h2>
+          <span class="text-xs font-extrabold bg-roche-100 border-2 border-roche-900 px-2.5 py-0.5 rounded-full">
+            13 voies • 4+ à 7a
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="selectClasse" class="block text-xs font-black uppercase text-roche-700 mb-1">🏫 Classe</label>
+            <select id="selectClasse" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm">
+            </select>
+          </div>
+
+          <div>
+            <label for="selectEleve" class="block text-xs font-black uppercase text-roche-700 mb-1">🎒 Prénom Élève</label>
+            <select id="selectEleve" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm">
+            </select>
+          </div>
+
+          <div>
+            <label for="selectSeance" class="block text-xs font-black uppercase text-roche-700 mb-1">📅 Séance</label>
+            <div class="flex gap-1.5">
+              <select id="selectSeance" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm">
+              </select>
+              <button type="button" id="quickNewSessionBtn" title="Nouvelle séance" class="pop-btn px-3 rounded-xl bg-roche-200 font-black text-sm shrink-0">
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carte Avatar + Indicateur réussite élève -->
+        <div id="activeStudentCard" class="p-3 rounded-xl bg-roche-100 border-2 border-roche-900 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="activeAvatarBox" class="shrink-0"></div>
+            <div class="min-w-0">
+              <div id="activeStudentName" class="font-black text-base truncate">Élève</div>
+              <div id="activeStudentMeta" class="text-xs font-semibold text-roche-600 truncate">Séance • Réussite</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="activeSuccessRate" class="font-black text-xl text-emerald-700">0%</div>
+            <div class="text-[11px] font-bold text-roche-600">Réussite</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paramètres de la voie : Numéro (1..13), Couleur, Cotation -->
+      <div class="pop-card p-3.5 space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-black uppercase text-roche-700">🔢 Numéro de voie (1 à 13)</span>
+            <span id="selectedVoieLabel" class="text-xs font-black bg-roche-800 text-white px-2 py-0.5 rounded-md">Voie #1</span>
+          </div>
+          <div id="voieNumberGrid" class="grid grid-cols-7 md:grid-cols-13 gap-1.5"></div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-black uppercase text-roche-700 mb-1.5">🎨 Couleur de la voie</span>
+          <div id="colorPickerGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-black uppercase text-roche-700 mb-1.5">💪 Difficulté / Cotation (4+ à 7a)</span>
+          <div id="gradePickerGrid" class="grid grid-cols-5 sm:grid-cols-7 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Hauteur atteinte : Sol (rouge) -> D1..D8 -> TOP (vert) -->
+      <div class="pop-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black uppercase text-roche-700">📏 Hauteur atteinte en fin de voie</span>
+          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-500 text-white border border-roche-900">
+            Sol (Rouge) → TOP (Vert)
+          </span>
+        </div>
+
+        <div id="heightPickerGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+
+        <button type="button" id="saveAscentBtn" class="w-full pop-btn py-3.5 px-4 rounded-xl bg-emerald-400 text-roche-900 font-black text-base flex items-center justify-center gap-2">
+          <span>✅ Valider cette voie</span>
+        </button>
+      </div>
+
+      <!-- Dernières voies réalisées par l'élève sélectionné -->
+      <div class="pop-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-black text-sm">📋 Voies de l'élève (séance active)</h3>
+          <span id="studentSessionCount" class="text-xs font-extrabold text-roche-600">0 voie</span>
+        </div>
+        <div id="studentRecentAscents" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- VUE 2 : ESPACE ENSEIGNANT VERROUILLÉ                        -->
+    <!-- ========================================================== -->
+    <section id="view-teacher-locked" class="no-print hidden">
+      <div class="pop-card p-5 space-y-4 bg-white">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-300 border-2 border-roche-900 flex items-center justify-center text-2xl shrink-0">
+            🔐
+          </div>
+          <div>
+            <h2 class="font-black text-lg">Espace Enseignant sécurisé</h2>
+            <p class="text-xs text-roche-600 font-semibold">
+              Les sections <strong>Bilans</strong> et <strong>Classes</strong> (y compris la sauvegarde) sont masquées et protégées tant que la partie prof est verrouillée.
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="teacherPinInput" class="block text-xs font-black uppercase text-roche-700">Code d'accès enseignant</label>
+          <input id="teacherPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Code (défaut : 1234)"
+            class="w-full p-3 rounded-xl border-2 border-roche-900 bg-roche-50 font-black text-lg tracking-widest text-center" />
+        </div>
+
+        <button type="button" id="unlockTeacherBtn" class="w-full pop-btn py-3 px-4 rounded-xl bg-roche-800 text-white font-black text-sm">
+          🔓 Déverrouiller l'Espace Enseignant
+        </button>
+
+        <div class="text-[11px] text-roche-500 font-semibold text-center">
+          Code par défaut : <span class="font-black text-roche-700">1234</span> (modifiable dans Sauvegarde au sein de Bilans).
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- VUE 3 : BILANS (SÉANCE, ÉLÈVE, ÉVOLUTION, PDF, QR, SAUVEGARDE) -->
+    <!-- ========================================================== -->
+    <section id="view-bilans" class="no-print hidden space-y-3">
+      <div class="pop-card p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-black text-base">📊 Bilans, Évolution & Sauvegarde</h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="btnModeStudent" class="pop-pill px-3 py-1.5 rounded-xl text-xs font-black bg-roche-800 text-white">
+              👤 Par Élève
+            </button>
+            <button type="button" id="btnModeSession" class="pop-pill px-3 py-1.5 rounded-xl text-xs font-black bg-roche-100 text-roche-900">
+              📅 Par Séance
+            </button>
+            <button type="button" id="btnModeSave" class="pop-pill px-3 py-1.5 rounded-xl text-xs font-black bg-roche-100 text-roche-900">
+              🛡️ Sauvegarde
+            </button>
+          </div>
+        </div>
+
+        <div id="bilanFiltersBar" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="bilanClasseSelect" class="block text-xs font-black uppercase text-roche-700 mb-1">🏫 Classe</label>
+            <select id="bilanClasseSelect" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm"></select>
+          </div>
+          <div id="bilanStudentFilterWrap">
+            <label for="bilanEleveSelect" class="block text-xs font-black uppercase text-roche-700 mb-1">🎒 Élève</label>
+            <select id="bilanEleveSelect" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm"></select>
+          </div>
+          <div>
+            <label for="bilanSeanceSelect" class="block text-xs font-black uppercase text-roche-700 mb-1">📅 Séance</label>
+            <select id="bilanSeanceSelect" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm"></select>
+          </div>
+        </div>
+
+        <div id="bilanActionButtons" class="flex flex-wrap gap-2 pt-1">
+          <button type="button" id="exportPdfBtn" class="pop-btn px-3.5 py-2.5 rounded-xl bg-emerald-400 text-roche-900 font-black text-xs sm:text-sm flex items-center gap-1.5">
+            📄 Exporter Fiche Bilan PDF
+          </button>
+          <button type="button" id="toggleQrBtn" class="pop-btn px-3.5 py-2.5 rounded-xl bg-sky-300 text-roche-900 font-black text-xs sm:text-sm flex items-center gap-1.5">
+            🔳 QR Code Bilan (Élève / Classe)
+          </button>
+        </div>
+      </div>
+
+      <!-- Bloc QR Code Bilan (Élève ou Classe) -->
+      <div id="qrBilanBox" class="hidden pop-card p-4 space-y-3 bg-roche-50">
+        <div class="flex items-center justify-between">
+          <h3 id="qrBilanTitle" class="font-black text-sm">🔳 QR Code Bilan</h3>
+          <button type="button" id="closeQrBtn" class="text-xs font-black px-2 py-0.5 rounded bg-white border-2 border-roche-900">Fermer</button>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <div id="qrSvgContainer" class="p-3 bg-white rounded-xl border-2 border-roche-900 shrink-0"></div>
+          <div class="space-y-1.5 text-xs min-w-0 flex-1">
+            <div id="qrSummaryText" class="font-bold text-roche-800 break-words"></div>
+            <div class="text-[11px] text-roche-600">
+              QR Code généré automatiquement à taille adaptée pour un scan rapide en fin de séance.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenu interactif du Bilan (Élève ou Séance) -->
+      <div id="bilanContentArea" class="space-y-3"></div>
+
+      <!-- Sous-bloc Sauvegarde intégré dans Bilans -->
+      <div id="bilanSaveArea" class="hidden space-y-3">
+        <div class="pop-card p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-black text-base">☁️ Gestion distante automatique</h3>
+              <p class="text-xs text-roche-600 font-semibold">
+                La synchronisation distante s'effectue automatiquement dès que la connexion est disponible, sans saisie manuelle.
+              </p>
+            </div>
+            <button type="button" id="forceRemoteSyncBtn" class="pop-btn px-3 py-2 rounded-xl bg-sky-300 text-roche-900 font-black text-xs shrink-0">
+              🔄 Actualiser
+            </button>
+          </div>
+        </div>
+
+        <div class="pop-card p-3.5 space-y-3">
+          <h3 class="font-black text-sm">🛡️ Sauvegarde Locale, Code Enseignant & Réinitialisation</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="newTeacherPinInput" class="block text-xs font-black uppercase text-roche-700 mb-1">Nouveau code Espace Enseignant</label>
+              <div class="flex gap-1.5">
+                <input id="newTeacherPinInput" type="text" inputmode="numeric" maxlength="12" placeholder="Ex: 2026"
+                  class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-black text-sm" />
+                <button type="button" id="saveNewPinBtn" class="pop-btn px-3 rounded-xl bg-amber-300 text-roche-900 font-black text-xs shrink-0">
+                  OK
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-end gap-2">
+              <button type="button" id="exportJsonBtn" class="pop-btn px-3 py-2.5 rounded-xl bg-roche-100 text-roche-900 font-black text-xs">
+                ⬇️ Export JSON
+              </button>
+              <label class="pop-btn px-3 py-2.5 rounded-xl bg-roche-100 text-roche-900 font-black text-xs cursor-pointer">
+                ⬆️ Import JSON
+                <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button type="button" id="resetDataBtn" class="pop-btn px-3 py-2.5 rounded-xl bg-rose-500 text-white font-black text-xs">
+                🗑️ Reset Data
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pop-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-black text-sm">🕒 Journal d'actions (derniers d'abord)</h3>
+            <button type="button" id="exportLogsBtn" class="pop-btn px-2.5 py-1.5 rounded-lg bg-roche-200 text-roche-900 font-black text-xs">
+              📄 Exporter Log
+            </button>
+          </div>
+          <div id="activityLogList" class="max-h-60 overflow-y-auto space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- VUE 4 : CLASSES, ÉLÈVES & SÉANCES                          -->
+    <!-- ========================================================== -->
+    <section id="view-classes" class="no-print hidden space-y-3">
+
+      <!-- Créer une classe -->
+      <div class="pop-card p-3.5 space-y-3">
+        <h2 class="font-black text-base">🏫 Classes & Élèves</h2>
+        <div class="flex gap-2">
+          <input id="newClasseNameInput" type="text" placeholder="Nom de classe (ex: 2GT-B, 1PRO-A...)"
+            class="flex-1 p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm" />
+          <button type="button" id="addClasseBtn" class="pop-btn px-4 py-2.5 rounded-xl bg-emerald-400 text-roche-900 font-black text-sm">
+            + Classe
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="manageClasseSelect" class="block text-xs font-black uppercase text-roche-700 mb-1">Classe sélectionnée</label>
+            <select id="manageClasseSelect" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm"></select>
+          </div>
+          <div>
+            <label for="newStudentNameInput" class="block text-xs font-black uppercase text-roche-700 mb-1">Ajouter un élève (prénom)</label>
+            <div class="flex gap-1.5">
+              <input id="newStudentNameInput" type="text" placeholder="Prénom de l'élève"
+                class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm" />
+              <button type="button" id="addStudentBtn" class="pop-btn px-3.5 rounded-xl bg-sky-300 text-roche-900 font-black text-sm shrink-0">
+                + Élève
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="classStudentsList" class="space-y-2 pt-1"></div>
+      </div>
+
+      <!-- Gérer les séances -->
+      <div class="pop-card p-3.5 space-y-3">
+        <h3 class="font-black text-sm">📅 Séances d'escalade</h3>
+        <div class="flex flex-wrap sm:flex-nowrap gap-2">
+          <input id="newSeanceNameInput" type="text" placeholder="Titre (ex: Séance 3 - Bloc & Dévers)"
+            class="flex-1 p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm" />
+          <input id="newSeanceDateInput" type="date"
+            class="p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm" />
+          <button type="button" id="addSeanceBtn" class="pop-btn px-3.5 py-2.5 rounded-xl bg-amber-300 text-roche-900 font-black text-sm shrink-0">
+            + Séance
+          </button>
+        </div>
+        <div id="seancesManagerList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ZONE D'IMPRESSION PDF (FICHE BILAN)                          -->
+    <!-- ========================================================== -->
+    <section id="printReportArea" class="print-only-block bg-white text-roche-900"></section>
+
+  </main>
+
+  <!-- Barre de navigation inférieure : masquée lorsque la partie prof est verrouillée -->
+  <nav id="bottomNavBar" class="no-print fixed bottom-0 inset-x-0 z-30 bg-white border-t-4 border-roche-900 px-2 py-1.5">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 gap-1.5">
+      <button type="button" id="nav-grimpe" data-tab="grimpe" class="pop-btn py-2 px-1 rounded-xl bg-roche-800 text-white font-black text-xs flex flex-col items-center justify-center">
+        <span>🧗‍♂️</span>
+        <span>Grimper</span>
+      </button>
+      <button type="button" id="nav-bilans" data-tab="bilans" class="pop-btn py-2 px-1 rounded-xl bg-roche-100 text-roche-900 font-black text-xs flex flex-col items-center justify-center">
+        <span>📊</span>
+        <span>Bilans</span>
+      </button>
+      <button type="button" id="nav-classes" data-tab="classes" class="pop-btn py-2 px-1 rounded-xl bg-roche-100 text-roche-900 font-black text-xs flex flex-col items-center justify-center">
+        <span>🏫</span>
+        <span>Classes</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "suivi_de_grimpe_v5_state";
+
+      // Point d'extrémité distant géré automatiquement côté serveur / hébergement (aucune saisie requise dans l'app)
+      const REMOTE_SYNC_ENDPOINT = "";
+      const REMOTE_WORKSPACE_CODE = "GRIMPE-EPS-AUTO";
+
+      const VOIE_COLORS = [
+        { name: "Blanc", hex: "#f8fafc", text: "#0f172a" },
+        { name: "Jaune", hex: "#facc15", text: "#0f172a" },
+        { name: "Noir", hex: "#1e293b", text: "#ffffff" },
+        { name: "Vert", hex: "#22c55e", text: "#0f172a" },
+        { name: "Bleu", hex: "#3b82f6", text: "#ffffff" },
+        { name: "Rose", hex: "#f472b6", text: "#0f172a" },
+        { name: "Violet", hex: "#a855f7", text: "#ffffff" },
+        { name: "Rouge", hex: "#ef4444", text: "#ffffff" },
+        { name: "Orange", hex: "#f97316", text: "#0f172a" },
+      ];
+
+      const GRADES = ["4+", "5a", "5b", "5c", "6a", "6a+", "6b", "6b+", "6c", "6c+", "7a"];
+
+      const HEIGHTS = [
+        { code: "Sol", score: 0.0, hex: "#ef4444", text: "#ffffff" },
+        { code: "D1",  score: 0.1, hex: "#f97316", text: "#0f172a" },
+        { code: "D2",  score: 0.2, hex: "#fb923c", text: "#0f172a" },
+        { code: "D3",  score: 0.35, hex: "#fbbf24", text: "#0f172a" },
+        { code: "D4",  score: 0.5, hex: "#facc15", text: "#0f172a" },
+        { code: "D5",  score: 0.65, hex: "#bef264", text: "#0f172a" },
+        { code: "D6",  score: 0.78, hex: "#86efac", text: "#0f172a" },
+        { code: "D7",  score: 0.88, hex: "#4ade80", text: "#0f172a" },
+        { code: "D8",  score: 0.95, hex: "#16a34a", text: "#ffffff" },
+        { code: "TOP", score: 1.0, hex: "#15803d", text: "#ffffff" },
+      ];
+
+      const AVATAR_PALETTE = [
+        "#fde047", "#93c5fd", "#86efac", "#fca5a5", "#d8b4fe", "#fdba74", "#67e8f9", "#f9a8d4"
+      ];
+
+      const TEACHER_TABS = ["bilans", "classes"];
+
+      function createInitialState() {
+        const today = new Date().toISOString().slice(0, 10);
+        return {
+          teacherPin: "1234",
+          teacherUnlocked: false,
+          activeTab: "grimpe",
+          bilanMode: "student",
+          selection: {
+            classeId: "c-2gt1",
+            eleveId: "e-1",
+            seanceId: "s-1",
+            voieNum: 1,
+            colorName: "Vert",
+            grade: "5a",
+            heightCode: "TOP",
+          },
+          classes: [
+            { id: "c-2gt1", name: "2GT-1" },
+            { id: "c-1pro", name: "1PRO-MEI" },
+          ],
+          students: [
+            { id: "e-1", classeId: "c-2gt1", name: "Camille", avatarColor: "#fde047" },
+            { id: "e-2", classeId: "c-2gt1", name: "Lucas", avatarColor: "#93c5fd" },
+            { id: "e-3", classeId: "c-2gt1", name: "Inès", avatarColor: "#86efac" },
+            { id: "e-4", classeId: "c-1pro", name: "Noah", avatarColor: "#fca5a5" },
+          ],
+          seances: [
+            { id: "s-1", title: "Séance 1 — Prise en main & assurage", date: today },
+            { id: "s-2", title: "Séance 2 — Lecture d'itinéraire", date: today },
+          ],
+          ascents: [],
+          logs: [
+            {
+              id: "log-" + Date.now(),
+              ts: new Date().toISOString(),
+              text: "Initialisation de Suivi de grimpe (gestion distante automatique & hors-ligne).",
+            }
+          ],
+          remoteSync: {
+            lastSyncAt: null,
+            pendingSync: false,
+          }
+        };
+      }
+
+      function safeStorageGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function safeStorageSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = safeStorageGet(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          const base = createInitialState();
+          return {
+            ...base,
+            ...parsed,
+            teacherUnlocked: false,
+            bilanMode: parsed.bilanMode === "save" ? "student" : (parsed.bilanMode || "student"),
+            selection: { ...base.selection, ...(parsed.selection || {}) },
+            remoteSync: { ...base.remoteSync, ...(parsed.remoteSync || {}) },
+          };
+        } catch (e) {
+          return createInitialState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState(options = { pushRemote: true }) {
+        const toSave = { ...state, teacherUnlocked: false };
+        safeStorageSet(STORAGE_KEY, JSON.stringify(toSave));
+        updateNetBadge();
+        if (options.pushRemote) {
+          state.remoteSync.pendingSync = true;
+          safeStorageSet(STORAGE_KEY, JSON.stringify({ ...state, teacherUnlocked: false }));
+          syncRemoteAutomatically({ silent: true });
+        }
+      }
+
+      function addLog(text) {
+        state.logs.unshift({
+          id: "log-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          ts: new Date().toISOString(),
+          text,
+        });
+        if (state.logs.length > 250) state.logs = state.logs.slice(0, 250);
+      }
+
+      function showToast(msg, type = "info") {
+        const banner = document.getElementById("toastBanner");
+        const text = document.getElementById("toastText");
+        if (!banner || !text) return;
+        banner.classList.remove("hidden", "bg-amber-100", "bg-emerald-100", "bg-rose-100");
+        if (type === "success") banner.classList.add("bg-emerald-100");
+        else if (type === "error") banner.classList.add("bg-rose-100");
+        else banner.classList.add("bg-amber-100");
+        text.textContent = msg;
+      }
+
+      function hideToast() {
+        const banner = document.getElementById("toastBanner");
+        if (banner) banner.classList.add("hidden");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildAvatarSvg(name, bgColor = "#fde047", size = 44) {
+        const initial = (name || "?").trim().charAt(0).toUpperCase() || "?";
+        return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" class="rounded-xl border-2 border-slate-900 shadow-sm shrink-0">
+          <rect width="48" height="48" rx="10" fill="${bgColor}" />
+          <path d="M5 42 L17 24 L25 35 L32 22 L43 42 Z" fill="#475569" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="36" cy="12" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+          <rect x="9" y="7" width="20" height="20" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" />
+          <text x="19" y="21.5" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a" font-family="system-ui, sans-serif">${escapeHtml(initial)}</text>
+        </svg>`;
+      }
+
+      function getHeightMeta(code) {
+        return HEIGHTS.find((h) => h.code === code) || HEIGHTS[0];
+      }
+
+      function getColorMeta(name) {
+        return VOIE_COLORS.find((c) => c.name === name) || VOIE_COLORS[0];
+      }
+
+      function computeStudentSuccessRate(studentId, seanceId = null) {
+        const list = state.ascents.filter((a) => {
+          if (a.eleveId !== studentId) return false;
+          if (seanceId && a.seanceId !== seanceId) return false;
+          return true;
+        });
+        if (!list.length) return { rate: 0, count: 0, tops: 0, avgScore: 0 };
+        let sum = 0;
+        let tops = 0;
+        list.forEach((a) => {
+          const h = getHeightMeta(a.heightCode);
+          sum += h.score;
+          if (a.heightCode === "TOP") tops += 1;
+        });
+        const avg = sum / list.length;
+        return {
+          rate: Math.round(avg * 100),
+          count: list.length,
+          tops,
+          avgScore: avg,
+        };
+      }
+
+      function applyTeacherVisibility() {
+        const bottomNav = document.getElementById("bottomNavBar");
+        const navBilans = document.getElementById("nav-bilans");
+        const navClasses = document.getElementById("nav-classes");
+
+        if (state.teacherUnlocked) {
+          if (bottomNav) bottomNav.classList.remove("hidden");
+          if (navBilans) navBilans.classList.remove("hidden");
+          if (navClasses) navClasses.classList.remove("hidden");
+        } else {
+          if (navBilans) navBilans.classList.add("hidden");
+          if (navClasses) navClasses.classList.add("hidden");
+          if (bottomNav) bottomNav.classList.add("hidden");
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        ["grimpe", "bilans", "classes"].forEach((t) => {
+          const btn = document.getElementById("nav-" + t);
+          if (btn) {
+            if (t === tabName) {
+              btn.classList.remove("bg-roche-100", "text-roche-900");
+              btn.classList.add("bg-roche-800", "text-white");
+            } else {
+              btn.classList.remove("bg-roche-800", "text-white");
+              btn.classList.add("bg-roche-100", "text-roche-900");
+            }
+          }
+        });
+
+        document.getElementById("view-grimpe").classList.add("hidden");
+        document.getElementById("view-teacher-locked").classList.add("hidden");
+        document.getElementById("view-bilans").classList.add("hidden");
+        document.getElementById("view-classes").classList.add("hidden");
+
+        applyTeacherVisibility();
+
+        if (tabName === "grimpe") {
+          document.getElementById("view-grimpe").classList.remove("hidden");
+          renderGrimpeView();
+          return;
+        }
+
+        if (TEACHER_TABS.includes(tabName) && !state.teacherUnlocked) {
+          document.getElementById("view-teacher-locked").classList.remove("hidden");
+          const pinInput = document.getElementById("teacherPinInput");
+          if (pinInput) {
+            pinInput.value = "";
+            setTimeout(() => {
+              try { pinInput.focus(); } catch (_) {}
+            }, 50);
+          }
+          return;
+        }
+
+        if (tabName === "bilans") {
+          document.getElementById("view-bilans").classList.remove("hidden");
+          setBilanMode(state.bilanMode || "student");
+        } else if (tabName === "classes") {
+          document.getElementById("view-classes").classList.remove("hidden");
+          renderClassesManager();
+        }
+      }
+
+      function handleHeaderTeacherAction() {
+        if (state.teacherUnlocked) {
+          state.teacherUnlocked = false;
+          addLog("Verrouillage de l'Espace Enseignant.");
+          saveState({ pushRemote: false });
+          switchTab("grimpe");
+          updateHeaderTeacherButton();
+          showToast("Espace Enseignant verrouillé : onglets Bilans et Classes masqués.", "info");
+        } else {
+          switchTab("bilans");
+        }
+      }
+
+      function updateHeaderTeacherButton() {
+        const btn = document.getElementById("lockOrUnlockBtn");
+        if (!btn) return;
+        if (state.teacherUnlocked) {
+          btn.textContent = "🔓 Prof";
+          btn.classList.remove("bg-amber-300");
+          btn.classList.add("bg-emerald-300");
+        } else {
+          btn.textContent = "🔒 Prof";
+          btn.classList.remove("bg-emerald-300");
+          btn.classList.add("bg-amber-300");
+        }
+      }
+
+      function unlockTeacherSpace() {
+        const input = document.getElementById("teacherPinInput");
+        const entered = (input ? input.value : "").trim();
+        if (entered === String(state.teacherPin)) {
+          state.teacherUnlocked = true;
+          addLog("Déverrouillage de l'Espace Enseignant.");
+          updateHeaderTeacherButton();
+          switchTab(TEACHER_TABS.includes(state.activeTab) ? state.activeTab : "bilans");
+          showToast("Espace Enseignant déverrouillé.", "success");
+        } else {
+          showToast("Code enseignant incorrect (défaut : 1234).", "error");
+        }
+      }
+
+      function updateTeacherPin() {
+        const input = document.getElementById("newTeacherPinInput");
+        const val = (input ? input.value : "").trim();
+        if (val.length < 4) {
+          showToast("Choisissez un code d'au moins 4 caractères.", "error");
+          return;
+        }
+        state.teacherPin = val;
+        if (input) input.value = "";
+        addLog("Modification du code d'accès enseignant.");
+        saveState();
+        showToast("Nouveau code enseignant enregistré.", "success");
+      }
+
+      function renderGrimpeView() {
+        const selClasse = document.getElementById("selectClasse");
+        const selEleve = document.getElementById("selectEleve");
+        const selSeance = document.getElementById("selectSeance");
+
+        if (!state.classes.length) {
+          state.classes.push({ id: "c-" + Date.now(), name: "Classe 1" });
+        }
+        if (!state.classes.some((c) => c.id === state.selection.classeId)) {
+          state.selection.classeId = state.classes[0].id;
+        }
+
+        selClasse.innerHTML = state.classes
+          .map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === state.selection.classeId ? "selected" : ""}>${escapeHtml(c.name)}</option>`)
+          .join("");
+
+        const classStudents = state.students.filter((s) => s.classeId === state.selection.classeId);
+        if (!classStudents.some((s) => s.id === state.selection.eleveId)) {
+          state.selection.eleveId = classStudents.length ? classStudents[0].id : "";
+        }
+
+        selEleve.innerHTML = classStudents.length
+          ? classStudents.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === state.selection.eleveId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")
+          : `<option value="">Aucun élève dans cette classe</option>`;
+
+        if (!state.seances.length) {
+          state.seances.push({ id: "s-" + Date.now(), title: "Séance 1", date: new Date().toISOString().slice(0, 10) });
+        }
+        if (!state.seances.some((s) => s.id === state.selection.seanceId)) {
+          state.selection.seanceId = state.seances[0].id;
+        }
+
+        selSeance.innerHTML = state.seances
+          .map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === state.selection.seanceId ? "selected" : ""}>${escapeHtml(s.title)} (${escapeHtml(s.date)})</option>`)
+          .join("");
+
+        renderVoiePickers();
+        renderGrimpeSummary();
+      }
+
+      function quickNewSession() {
+        const idx = state.seances.length + 1;
+        const today = new Date().toISOString().slice(0, 10);
+        const id = "s-" + Date.now();
+        state.seances.unshift({ id, title: `Séance ${idx}`, date: today });
+        state.selection.seanceId = id;
+        addLog(`Création rapide de la ${state.seances[0].title}.`);
+        saveState();
+        renderGrimpeView();
+        showToast(`Nouvelle séance "${state.seances[0].title}" créée.`, "success");
+      }
+
+      function renderVoiePickers() {
+        const numGrid = document.getElementById("voieNumberGrid");
+        const activeNum = Number(state.selection.voieNum) || 1;
+        numGrid.innerHTML = Array.from({ length: 13 }, (_, i) => i + 1)
+          .map((n) => {
+            const active = n === activeNum;
+            return `<button type="button" data-voie-num="${n}" class="pop-pill py-2 rounded-lg font-black text-xs ${active ? "bg-roche-800 text-white" : "bg-white text-roche-900"}">${n}</button>`;
+          })
+          .join("");
+
+        const lbl = document.getElementById("selectedVoieLabel");
+        if (lbl) lbl.textContent = `Voie #${activeNum} • ${state.selection.colorName} • ${state.selection.grade}`;
+
+        const colorGrid = document.getElementById("colorPickerGrid");
+        colorGrid.innerHTML = VOIE_COLORS.map((c) => {
+          const active = c.name === state.selection.colorName;
+          return `<button type="button" data-voie-color="${escapeHtml(c.name)}"
+            style="background:${c.hex};color:${c.text};"
+            class="pop-pill py-2 px-2 rounded-lg font-black text-xs flex items-center justify-center gap-1 ${active ? "ring-4" : ""}">
+            <span>${active ? "✓" : ""}</span>
+            <span>${escapeHtml(c.name)}</span>
+          </button>`;
+        }).join("");
+
+        const gradeGrid = document.getElementById("gradePickerGrid");
+        gradeGrid.innerHTML = GRADES.map((g) => {
+          const active = g === state.selection.grade;
+          return `<button type="button" data-voie-grade="${escapeHtml(g)}"
+            class="pop-pill py-2 rounded-lg font-black text-xs ${active ? "bg-amber-300 text-roche-900" : "bg-roche-50 text-roche-900"}">
+            ${escapeHtml(g)}
+          </button>`;
+        }).join("");
+
+        const heightGrid = document.getElementById("heightPickerGrid");
+        heightGrid.innerHTML = HEIGHTS.map((h) => {
+          const active = h.code === state.selection.heightCode;
+          return `<button type="button" data-voie-height="${escapeHtml(h.code)}"
+            style="background:${h.hex};color:${h.text};"
+            class="pop-pill py-2.5 px-1 rounded-lg font-black text-xs ${active ? "ring-4" : ""}">
+            ${escapeHtml(h.code)}
+          </button>`;
+        }).join("");
+      }
+
+      function recordAscent() {
+        const eleveId = state.selection.eleveId;
+        const seanceId = state.selection.seanceId;
+        const classeId = state.selection.classeId;
+        if (!eleveId) {
+          showToast("Ajoutez ou sélectionnez un élève d'abord.", "error");
+          return;
+        }
+        const student = state.students.find((s) => s.id === eleveId);
+        const seance = state.seances.find((s) => s.id === seanceId);
+
+        const ascent = {
+          id: "asc-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          classeId,
+          eleveId,
+          seanceId,
+          voieNum: Number(state.selection.voieNum) || 1,
+          colorName: state.selection.colorName,
+          grade: state.selection.grade,
+          heightCode: state.selection.heightCode,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+
+        state.ascents.unshift(ascent);
+        addLog(`${student ? student.name : "Élève"} : Voie #${ascent.voieNum} (${ascent.colorName}, ${ascent.grade}) → ${ascent.heightCode} (${seance ? seance.title : ""})`);
+        saveState();
+        renderGrimpeSummary();
+        showToast(`Enregistré : ${student ? student.name : ""} • Voie #${ascent.voieNum} (${ascent.heightCode})`, "success");
+      }
+
+      function deleteAscent(ascentId) {
+        state.ascents = state.ascents.filter((a) => a.id !== ascentId);
+        addLog("Suppression d'une voie saisie.");
+        saveState();
+        renderGrimpeSummary();
+      }
+
+      function renderGrimpeSummary() {
+        const student = state.students.find((s) => s.id === state.selection.eleveId);
+        const seance = state.seances.find((s) => s.id === state.selection.seanceId);
+        const avatarBox = document.getElementById("activeAvatarBox");
+        const nameEl = document.getElementById("activeStudentName");
+        const metaEl = document.getElementById("activeStudentMeta");
+        const rateEl = document.getElementById("activeSuccessRate");
+        const listEl = document.getElementById("studentRecentAscents");
+        const countEl = document.getElementById("studentSessionCount");
+
+        if (!student) {
+          avatarBox.innerHTML = buildAvatarSvg("?", "#e2e8f0", 46);
+          nameEl.textContent = "Aucun élève";
+          metaEl.textContent = "Ajoutez un élève dans l'onglet Classes";
+          rateEl.textContent = "0%";
+          listEl.innerHTML = `<div class="text-xs text-roche-500 font-semibold">Aucune donnée à afficher.</div>`;
+          countEl.textContent = "0 voie";
+          return;
+        }
+
+        avatarBox.innerHTML = buildAvatarSvg(student.name, student.avatarColor, 46);
+        nameEl.textContent = student.name;
+
+        const statsGlobal = computeStudentSuccessRate(student.id);
+        const statsSession = computeStudentSuccessRate(student.id, state.selection.seanceId);
+
+        metaEl.textContent = `${seance ? seance.title : "Séance"} • Séance : ${statsSession.count} voie(s) • Global : ${statsGlobal.rate}%`;
+        rateEl.textContent = `${statsGlobal.rate}%`;
+
+        const sessionAscents = state.ascents.filter(
+          (a) => a.eleveId === student.id && a.seanceId === state.selection.seanceId
+        );
+        countEl.textContent = `${sessionAscents.length} voie(s)`;
+
+        if (!sessionAscents.length) {
+          listEl.innerHTML = `<div class="text-xs text-roche-500 font-semibold p-2.5 rounded-xl bg-roche-50 border border-dashed border-roche-300">Aucune voie enregistrée pour ${escapeHtml(student.name)} sur cette séance.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = sessionAscents
+          .map((a) => {
+            const cMeta = getColorMeta(a.colorName);
+            const hMeta = getHeightMeta(a.heightCode);
+            return `<div class="p-2.5 rounded-xl bg-roche-50 border-2 border-roche-900 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs font-black">
+                <span class="px-2 py-0.5 rounded bg-roche-800 text-white">Voie #${a.voieNum}</span>
+                <span style="background:${cMeta.hex};color:${cMeta.text};" class="px-2 py-0.5 rounded border border-roche-900">${escapeHtml(a.colorName)}</span>
+                <span class="px-2 py-0.5 rounded bg-white border border-roche-900">${escapeHtml(a.grade)}</span>
+                <span style="background:${hMeta.hex};color:${hMeta.text};" class="px-2.5 py-0.5 rounded border border-roche-900">${escapeHtml(hMeta.code)}</span>
+              </div>
+              <button type="button" data-delete-ascent="${escapeHtml(a.id)}" class="text-xs font-black px-2 py-1 rounded-lg bg-rose-100 text-rose-800 border border-roche-900">✕</button>
+            </div>`;
+          })
+          .join("");
+      }
+
+      function setBilanMode(mode) {
+        state.bilanMode = mode;
+        const btnSt = document.getElementById("btnModeStudent");
+        const btnSe = document.getElementById("btnModeSession");
+        const btnSv = document.getElementById("btnModeSave");
+        const filterWrap = document.getElementById("bilanStudentFilterWrap");
+        const filtersBar = document.getElementById("bilanFiltersBar");
+        const actionBtns = document.getElementById("bilanActionButtons");
+        const contentArea = document.getElementById("bilanContentArea");
+        const saveArea = document.getElementById("bilanSaveArea");
+        const qrBox = document.getElementById("qrBilanBox");
+
+        btnSt.className = "pop-pill px-3 py-1.5 rounded-xl text-xs font-black " + (mode === "student" ? "bg-roche-800 text-white" : "bg-roche-100 text-roche-900");
+        btnSe.className = "pop-pill px-3 py-1.5 rounded-xl text-xs font-black " + (mode === "session" ? "bg-roche-800 text-white" : "bg-roche-100 text-roche-900");
+        btnSv.className = "pop-pill px-3 py-1.5 rounded-xl text-xs font-black " + (mode === "save" ? "bg-roche-800 text-white" : "bg-roche-100 text-roche-900");
+
+        if (mode === "save") {
+          filtersBar.classList.add("hidden");
+          actionBtns.classList.add("hidden");
+          contentArea.classList.add("hidden");
+          qrBox.classList.add("hidden");
+          saveArea.classList.remove("hidden");
+          renderLogsList();
+        } else {
+          filtersBar.classList.remove("hidden");
+          actionBtns.classList.remove("hidden");
+          contentArea.classList.remove("hidden");
+          saveArea.classList.add("hidden");
+          if (mode === "student") {
+            filterWrap.classList.remove("hidden");
+          } else {
+            filterWrap.classList.add("hidden");
+          }
+          renderBilans();
+        }
+      }
+
+      function renderBilans() {
+        if (state.bilanMode === "save") {
+          renderLogsList();
+          return;
+        }
+
+        const selClasse = document.getElementById("bilanClasseSelect");
+        const selEleve = document.getElementById("bilanEleveSelect");
+        const selSeance = document.getElementById("bilanSeanceSelect");
+        const area = document.getElementById("bilanContentArea");
+
+        const currentClassId = selClasse.value && state.classes.some((c) => c.id === selClasse.value)
+          ? selClasse.value
+          : state.selection.classeId;
+
+        selClasse.innerHTML = state.classes
+          .map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === currentClassId ? "selected" : ""}>${escapeHtml(c.name)}</option>`)
+          .join("");
+
+        const studentsInClass = state.students.filter((s) => s.classeId === currentClassId);
+        const currentStudentId = selEleve.value && studentsInClass.some((s) => s.id === selEleve.value)
+          ? selEleve.value
+          : (studentsInClass[0] ? studentsInClass[0].id : "");
+
+        selEleve.innerHTML = studentsInClass.length
+          ? studentsInClass.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === currentStudentId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")
+          : `<option value="">Aucun élève</option>`;
+
+        const currentSeanceId = selSeance.value && (selSeance.value === "ALL" || state.seances.some((s) => s.id === selSeance.value))
+          ? selSeance.value
+          : "ALL";
+
+        selSeance.innerHTML = `<option value="ALL" ${currentSeanceId === "ALL" ? "selected" : ""}>Toutes les séances (évolution)</option>` +
+          state.seances.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === currentSeanceId ? "selected" : ""}>${escapeHtml(s.title)} (${escapeHtml(s.date)})</option>`).join("");
+
+        if (state.bilanMode === "student") {
+          renderStudentBilan(currentClassId, currentStudentId, currentSeanceId, area);
+        } else {
+          renderSessionBilan(currentClassId, currentSeanceId, area);
+        }
+      }
+
+      function getWeeklyProgression(studentId) {
+        const map = new Map();
+        state.ascents
+          .filter((a) => a.eleveId === studentId)
+          .forEach((a) => {
+            const seance = state.seances.find((s) => s.id === a.seanceId);
+            const dateStr = (seance && seance.date) || (a.createdAt || "").slice(0, 10) || "2026-01-01";
+            const d = new Date(dateStr + "T12:00:00");
+            const weekKey = getIsoWeekLabel(d);
+            if (!map.has(weekKey)) map.set(weekKey, { label: weekKey, sum: 0, count: 0, tops: 0 });
+            const item = map.get(weekKey);
+            item.sum += getHeightMeta(a.heightCode).score;
+            item.count += 1;
+            if (a.heightCode === "TOP") item.tops += 1;
+          });
+        return Array.from(map.values())
+          .sort((a, b) => a.label.localeCompare(b.label))
+          .map((w) => ({
+            ...w,
+            rate: w.count ? Math.round((w.sum / w.count) * 100) : 0,
+          }));
+      }
+
+      function getIsoWeekLabel(dateObj) {
+        const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        return `${d.getUTCFullYear()}-S${String(weekNo).padStart(2, "0")}`;
+      }
+
+      function renderStudentBilan(classeId, studentId, seanceFilterId, area) {
+        const classe = state.classes.find((c) => c.id === classeId);
+        const student = state.students.find((s) => s.id === studentId);
+        if (!student) {
+          area.innerHTML = `<div class="pop-card p-4 text-sm font-bold text-roche-600">Sélectionnez un élève pour afficher son bilan.</div>`;
+          return;
+        }
+
+        const ascents = state.ascents.filter((a) => {
+          if (a.eleveId !== student.id) return false;
+          if (seanceFilterId && seanceFilterId !== "ALL" && a.seanceId !== seanceFilterId) return false;
+          return true;
+        });
+
+        const stats = computeStudentSuccessRate(student.id, seanceFilterId === "ALL" ? null : seanceFilterId);
+        const weekly = getWeeklyProgression(student.id);
+
+        const chartBars = weekly.length
+          ? weekly
+              .map((w) => {
+                const hPct = Math.max(8, w.rate);
+                return `<div class="flex-1 flex flex-col items-center gap-1 min-w-[44px]">
+                  <span class="text-[11px] font-black">${w.rate}%</span>
+                  <div class="w-full h-24 bg-roche-100 rounded-lg border-2 border-roche-900 flex items-end p-0.5">
+                    <div style="height:${hPct}%;" class="w-full rounded bg-emerald-500 border border-roche-900"></div>
+                  </div>
+                  <span class="text-[10px] font-extrabold text-roche-700">${escapeHtml(w.label)}</span>
+                  <span class="text-[10px] text-roche-500">${w.count}v</span>
+                </div>`;
+              })
+              .join("")
+          : `<div class="text-xs text-roche-500 font-semibold">Aucune donnée hebdomadaire enregistrée.</div>`;
+
+        const rowsHtml = ascents.length
+          ? ascents
+              .map((a) => {
+                const seance = state.seances.find((s) => s.id === a.seanceId);
+                const cMeta = getColorMeta(a.colorName);
+                const hMeta = getHeightMeta(a.heightCode);
+                return `<tr class="border-b-2 border-roche-200">
+                  <td class="p-2 text-xs font-bold">${escapeHtml(seance ? seance.title : "Séance")}</td>
+                  <td class="p-2 text-xs font-black text-center">#${a.voieNum}</td>
+                  <td class="p-2 text-xs font-black">
+                    <span style="background:${cMeta.hex};color:${cMeta.text};" class="px-2 py-0.5 rounded border border-roche-900 inline-block">${escapeHtml(a.colorName)}</span>
+                  </td>
+                  <td class="p-2 text-xs font-black text-center">${escapeHtml(a.grade)}</td>
+                  <td class="p-2 text-xs font-black text-center">
+                    <span style="background:${hMeta.hex};color:${hMeta.text};" class="px-2.5 py-0.5 rounded border border-roche-900 inline-block">${escapeHtml(hMeta.code)}</span>
+                  </td>
+                </tr>`;
+              })
+              .join("")
+          : `<tr><td colspan="5" class="p-3 text-xs text-center font-semibold text-roche-500">Aucune voie réalisée sur ce périmètre.</td></tr>`;
+
+        area.innerHTML = `<div class="pop-card p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              ${buildAvatarSvg(student.name, student.avatarColor, 48)}
+              <div>
+                <div class="font-black text-base">${escapeHtml(student.name)} <span class="text-xs bg-roche-200 px-2 py-0.5 rounded-full border border-roche-900">${escapeHtml(classe ? classe.name : "")}</span></div>
+                <div class="text-xs font-semibold text-roche-600">${stats.count} voie(s) • ${stats.tops} TOP validé(s)</div>
+              </div>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-emerald-100 border-2 border-roche-900 text-right">
+              <div class="font-black text-xl text-emerald-800">${stats.rate}%</div>
+              <div class="text-[11px] font-bold text-roche-700">Taux de réussite</div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-roche-50 border-2 border-roche-900 space-y-2">
+            <div class="text-xs font-black uppercase text-roche-700">📈 Évolution chaque semaine</div>
+            <div class="flex items-end gap-2 overflow-x-auto pb-1">${chartBars}</div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border-2 border-roche-900">
+            <table class="w-full text-left border-collapse bg-white">
+              <thead class="bg-roche-800 text-white text-xs">
+                <tr>
+                  <th class="p-2">Séance</th>
+                  <th class="p-2 text-center">Voie</th>
+                  <th class="p-2">Couleur</th>
+                  <th class="p-2 text-center">Difficulté</th>
+                  <th class="p-2 text-center">Hauteur</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>`;
+      }
+
+      function renderSessionBilan(classeId, seanceFilterId, area) {
+        const classe = state.classes.find((c) => c.id === classeId);
+        const studentsInClass = state.students.filter((s) => s.classeId === classeId);
+        const targetSeanceId = seanceFilterId && seanceFilterId !== "ALL"
+          ? seanceFilterId
+          : (state.seances[0] ? state.seances[0].id : null);
+        const seance = state.seances.find((s) => s.id === targetSeanceId);
+
+        const sessionAscents = state.ascents.filter(
+          (a) => a.classeId === classeId && (!targetSeanceId || a.seanceId === targetSeanceId)
+        );
+
+        const studentRows = studentsInClass
+          .map((st) => {
+            const stAsc = sessionAscents.filter((a) => a.eleveId === st.id);
+            const stats = computeStudentSuccessRate(st.id, targetSeanceId);
+            const badges = stAsc
+              .map((a) => {
+                const cMeta = getColorMeta(a.colorName);
+                const hMeta = getHeightMeta(a.heightCode);
+                return `<span class="inline-flex items-center gap-1 text-[11px] font-black px-1.5 py-0.5 rounded bg-white border border-roche-900 mr-1 mb-1">
+                  <span>#${a.voieNum}</span>
+                  <span style="background:${cMeta.hex};color:${cMeta.text};" class="px-1 rounded">${escapeHtml(a.colorName)}</span>
+                  <span>${escapeHtml(a.grade)}</span>
+                  <span style="background:${hMeta.hex};color:${hMeta.text};" class="px-1 rounded">${escapeHtml(hMeta.code)}</span>
+                </span>`;
+              })
+              .join("");
+
+            return `<tr class="border-b-2 border-roche-200 align-top">
+              <td class="p-2 text-xs font-black">${escapeHtml(st.name)}</td>
+              <td class="p-2 text-xs font-bold text-center">${stats.count}</td>
+              <td class="p-2 text-xs font-black text-center text-emerald-700">${stats.rate}%</td>
+              <td class="p-2">${badges || '<span class="text-[11px] text-roche-400">Aucune voie</span>'}</td>
+            </tr>`;
+          })
+          .join("");
+
+        area.innerHTML = `<div class="pop-card p-3.5 space-y-3">
+          <div>
+            <h3 class="font-black text-base">📅 Bilan Séance — ${escapeHtml(seance ? seance.title : "Séance")}</h3>
+            <p class="text-xs font-semibold text-roche-600">Classe : ${escapeHtml(classe ? classe.name : "")} • ${sessionAscents.length} voie(s) réalisée(s)</p>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border-2 border-roche-900">
+            <table class="w-full text-left border-collapse bg-white">
+              <thead class="bg-roche-800 text-white text-xs">
+                <tr>
+                  <th class="p-2">Élève</th>
+                  <th class="p-2 text-center">Voies</th>
+                  <th class="p-2 text-center">Réussite</th>
+                  <th class="p-2">Détail (N°, Couleur, Cotation, Hauteur)</th>
+                </tr>
+              </thead>
+              <tbody>${studentRows || '<tr><td colspan="4" class="p-3 text-xs text-center">Aucun élève.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>`;
+      }
+
+      function generateQrMatrix(text) {
+        const bytes = new TextEncoder().encode(String(text || ""));
+        const len = bytes.length;
+        const size = len < 45 ? 21 : len < 110 ? 25 : 29;
+        const grid = Array.from({ length: size }, () => Array(size).fill(0));
+        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+        function placeFinder(r0, c0) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              reserved[rr][cc] = true;
+              const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const border = r === 0 || r === 6 || c === 0 || c === 6;
+              const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              grid[rr][cc] = inBox && (border || center) ? 1 : 0;
+            }
+          }
+        }
+
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          reserved[6][i] = true;
+          reserved[i][6] = true;
+          grid[6][i] = i % 2 === 0 ? 1 : 0;
+          grid[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+
+        let sum = 0;
+        const bits = [];
+        for (let i = 0; i < bytes.length; i++) {
+          sum = (sum + bytes[i] * (i + 1)) % 256;
+          for (let b = 7; b >= 0; b--) bits.push((bytes[i] >> b) & 1);
+        }
+        for (let b = 7; b >= 0; b--) bits.push((sum >> b) & 1);
+        while (bits.length < size * size) {
+          bits.push(bits[bits.length % Math.max(1, bits.length)] ^ ((bits.length * 7) % 2));
+        }
+
+        let idx = 0;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!reserved[r][c]) {
+              const mask = ((r + c) % 2 === 0) ? 1 : 0;
+              grid[r][c] = (bits[idx % bits.length] ^ mask) ? 1 : 0;
+              idx++;
+            }
+          }
+        }
+        return grid;
+      }
+
+      function buildQrSvgString(text, pxSize = 180) {
+        const matrix = generateQrMatrix(text);
+        const n = matrix.length;
+        const quiet = 2;
+        const total = n + quiet * 2;
+        let rects = "";
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (matrix[r][c]) {
+              rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="#0f172a"/>`;
+            }
+          }
+        }
+        return `<svg width="${pxSize}" height="${pxSize}" viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect width="${total}" height="${total}" fill="#ffffff"/>
+          ${rects}
+        </svg>`;
+      }
+
+      function toggleQrPanel() {
+        const box = document.getElementById("qrBilanBox");
+        const titleEl = document.getElementById("qrBilanTitle");
+        const svgBox = document.getElementById("qrSvgContainer");
+        const summaryEl = document.getElementById("qrSummaryText");
+
+        if (!box.classList.contains("hidden")) {
+          box.classList.add("hidden");
+          return;
+        }
+
+        const classeId = document.getElementById("bilanClasseSelect").value;
+        const seanceFilterId = document.getElementById("bilanSeanceSelect").value;
+        const classe = state.classes.find((c) => c.id === classeId);
+
+        let payload = "";
+        let summary = "";
+
+        if (state.bilanMode === "student") {
+          const studentId = document.getElementById("bilanEleveSelect").value;
+          const student = state.students.find((s) => s.id === studentId);
+          const stats = student ? computeStudentSuccessRate(student.id, seanceFilterId === "ALL" ? null : seanceFilterId) : { rate: 0, count: 0 };
+          titleEl.textContent = `🔳 QR Code Bilan Élève — ${student ? student.name : ""}`;
+          payload = JSON.stringify({
+            app: "Suivi de grimpe",
+            type: "student",
+            classe: classe ? classe.name : "",
+            eleve: student ? student.name : "",
+            voies: stats.count,
+            reussitePct: stats.rate,
+          });
+          summary = `${student ? student.name : "Élève"} (${classe ? classe.name : ""}) • ${stats.count} voie(s) • Réussite : ${stats.rate}%`;
+        } else {
+          const sessionAscents = state.ascents.filter(
+            (a) => a.classeId === classeId && (seanceFilterId === "ALL" || a.seanceId === seanceFilterId)
+          );
+          titleEl.textContent = `🔳 QR Code Bilan Classe — ${classe ? classe.name : ""}`;
+          payload = JSON.stringify({
+            app: "Suivi de grimpe",
+            type: "class",
+            classe: classe ? classe.name : "",
+            seance: seanceFilterId,
+            totalVoies: sessionAscents.length,
+          });
+          summary = `Classe ${classe ? classe.name : ""} • ${sessionAscents.length} voie(s) enregistrée(s)`;
+        }
+
+        const qrPx = payload.length > 140 ? 210 : 176;
+        svgBox.innerHTML = buildQrSvgString(payload, qrPx);
+        summaryEl.textContent = summary;
+        box.classList.remove("hidden");
+      }
+
+      function prepareAndPrintPdf() {
+        const printArea = document.getElementById("printReportArea");
+        const classeId = document.getElementById("bilanClasseSelect").value;
+        const seanceFilterId = document.getElementById("bilanSeanceSelect").value;
+        const classe = state.classes.find((c) => c.id === classeId);
+        const seanceObj = state.seances.find((s) => s.id === seanceFilterId);
+        const seanceLabel = seanceFilterId === "ALL" ? "Toutes les séances" : (seanceObj ? `${seanceObj.title} (${seanceObj.date})` : "Séance");
+
+        const heightScaleLegend = HEIGHTS.map(
+          (h) => `<span style="background:${h.hex};color:${h.text};border:1.5px solid #0f172a;padding:2px 6px;border-radius:5px;font-size:11px;font-weight:800;">${escapeHtml(h.code)}</span>`
+        ).join(" ");
+
+        let bodyHtml = "";
+
+        if (state.bilanMode === "student") {
+          const studentId = document.getElementById("bilanEleveSelect").value;
+          const student = state.students.find((s) => s.id === studentId);
+          const stats = student ? computeStudentSuccessRate(student.id, seanceFilterId === "ALL" ? null : seanceFilterId) : { rate: 0, count: 0, tops: 0 };
+          const ascents = student
+            ? state.ascents.filter((a) => a.eleveId === student.id && (seanceFilterId === "ALL" || a.seanceId === seanceFilterId))
+            : [];
+          const weekly = student ? getWeeklyProgression(student.id) : [];
+
+          const chartSvg = weekly.length
+            ? `<svg width="100%" height="120" viewBox="0 0 ${Math.max(260, weekly.length * 70)} 120" xmlns="http://www.w3.org/2000/svg">
+                ${weekly
+                  .map((w, idx) => {
+                    const x = 16 + idx * 66;
+                    const barH = Math.round((w.rate / 100) * 70);
+                    const y = 86 - barH;
+                    return `<text x="${x + 20}" y="12" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${w.rate}%</text>
+                      <rect x="${x}" y="16" width="40" height="70" rx="5" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+                      <rect x="${x}" y="${y}" width="40" height="${barH}" rx="4" fill="#16a34a" stroke="#0f172a" stroke-width="1.5"/>
+                      <text x="${x + 20}" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${escapeHtml(w.label)}</text>
+                      <text x="${x + 20}" y="114" text-anchor="middle" font-size="9" fill="#475569">${w.count} voie(s)</text>`;
+                  })
+                  .join("")}
+              </svg>`
+            : `<p style="font-size:12px;color:#475569;">Aucune donnée hebdomadaire.</p>`;
+
+          const tableRows = ascents.length
+            ? ascents
+                .map((a) => {
+                  const sObj = state.seances.find((s) => s.id === a.seanceId);
+                  const cMeta = getColorMeta(a.colorName);
+                  const hMeta = getHeightMeta(a.heightCode);
+                  return `<tr>
+                    <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;">${escapeHtml(sObj ? sObj.title : "Séance")}</td>
+                    <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;font-weight:800;">#${a.voieNum}</td>
+                    <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;">
+                      <span style="background:${cMeta.hex};color:${cMeta.text};border:1.5px solid #0f172a;padding:2px 8px;border-radius:5px;font-weight:800;">${escapeHtml(a.colorName)}</span>
+                    </td>
+                    <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;font-weight:800;">${escapeHtml(a.grade)}</td>
+                    <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;">
+                      <span style="background:${hMeta.hex};color:${hMeta.text};border:1.5px solid #0f172a;padding:2px 8px;border-radius:5px;font-weight:800;">${escapeHtml(hMeta.code)}</span>
+                    </td>
+                  </tr>`;
+                })
+                .join("")
+            : `<tr><td colspan="5" style="border:1.5px solid #0f172a;padding:8px;text-align:center;font-size:12px;">Aucune voie enregistrée.</td></tr>`;
+
+          bodyHtml = `<div style="display:flex;justify-content:space-between;align-items:center;border:2px solid #0f172a;border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:10px;">
+            <div>
+              <div style="font-size:16px;font-weight:900;">Élève : ${escapeHtml(student ? student.name : "")}</div>
+              <div style="font-size:12px;color:#334155;font-weight:700;">Classe : ${escapeHtml(classe ? classe.name : "")} • Périmètre : ${escapeHtml(seanceLabel)}</div>
+            </div>
+            <div style="text-align:right;background:#dcfce7;border:2px solid #0f172a;border-radius:8px;padding:6px 12px;">
+              <div style="font-size:18px;font-weight:900;color:#166534;">${stats.rate}%</div>
+              <div style="font-size:11px;font-weight:700;">Réussite (${stats.count} voies • ${stats.tops} TOP)</div>
+            </div>
+          </div>
+          <div style="border:2px solid #0f172a;border-radius:10px;padding:8px;margin-bottom:10px;">
+            <div style="font-size:12px;font-weight:900;margin-bottom:4px;">Graphique d'évolution par semaine</div>
+            ${chartSvg}
+          </div>
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr style="background:#1e293b;color:#ffffff;font-size:12px;">
+                <th style="border:1.5px solid #0f172a;padding:6px;text-align:left;">Séance</th>
+                <th style="border:1.5px solid #0f172a;padding:6px;">N° Voie</th>
+                <th style="border:1.5px solid #0f172a;padding:6px;">Couleur</th>
+                <th style="border:1.5px solid #0f172a;padding:6px;">Difficulté</th>
+                <th style="border:1.5px solid #0f172a;padding:6px;">Hauteur</th>
+              </tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+          </table>`;
+        } else {
+          const studentsInClass = state.students.filter((s) => s.classeId === classeId);
+          const targetSeanceId = seanceFilterId === "ALL" ? (state.seances[0] ? state.seances[0].id : null) : seanceFilterId;
+          const rows = studentsInClass
+            .map((st) => {
+              const stAsc = state.ascents.filter((a) => a.eleveId === st.id && (!targetSeanceId || a.seanceId === targetSeanceId));
+              const stats = computeStudentSuccessRate(st.id, targetSeanceId);
+              const detail = stAsc
+                .map((a) => {
+                  const cMeta = getColorMeta(a.colorName);
+                  const hMeta = getHeightMeta(a.heightCode);
+                  return `<span style="display:inline-block;margin:1px 2px;padding:1px 5px;border:1px solid #0f172a;border-radius:4px;font-size:10px;font-weight:800;">#${a.voieNum} <span style="background:${cMeta.hex};color:${cMeta.text};padding:0 4px;border-radius:3px;">${escapeHtml(a.colorName)}</span> ${escapeHtml(a.grade)} <span style="background:${hMeta.hex};color:${hMeta.text};padding:0 4px;border-radius:3px;">${escapeHtml(hMeta.code)}</span></span>`;
+                })
+                .join("");
+              return `<tr>
+                <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;font-weight:800;">${escapeHtml(st.name)}</td>
+                <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;font-weight:800;">${stats.count}</td>
+                <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;font-weight:900;color:#166534;">${stats.rate}%</td>
+                <td style="border:1.5px solid #0f172a;padding:6px;">${detail || '<span style="font-size:11px;color:#64748b;">—</span>'}</td>
+              </tr>`;
+            })
+            .join("");
+
+          bodyHtml = `<div style="border:2px solid #0f172a;border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:10px;">
+            <div style="font-size:16px;font-weight:900;">Bilan de séance — Classe ${escapeHtml(classe ? classe.name : "")}</div>
+            <div style="font-size:12px;color:#334155;font-weight:700;">${escapeHtml(seanceLabel)}</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr style="background:#1e293b;color:#ffffff;font-size:12px;">
+                <th style="border:1.5px solid #0f172a;padding:6px;text-align:left;">Élève</th>
+                <th style="border:1.5px solid #0f172a;padding:6px;">Voies</th>
+                <th style="border:1.5px solid #0f172a;padding:6px;">Réussite</th>
+                <th style="border:1.5px solid #0f172a;padding:6px;text-align:left;">Voies réalisées (N°, Couleur, Difficulté, Hauteur)</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+        }
+
+        printArea.innerHTML = `<div style="border-bottom:3px solid #0f172a;padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:20px;font-weight:900;">🧗‍♂️ Suivi de grimpe — Fiche Bilan EPS</div>
+            <div style="font-size:11px;color:#475569;font-weight:700;">Édité le ${new Date().toLocaleDateString("fr-FR")}</div>
+          </div>
+          <div style="font-size:12px;font-weight:800;background:#e2e8f0;border:1.5px solid #0f172a;padding:4px 8px;border-radius:6px;">🏔️ Montagne EPS</div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:11px;font-weight:800;margin-bottom:4px;">Dégradé des hauteurs (Sol = Rouge → TOP = Vert) :</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;">${heightScaleLegend}</div>
+        </div>
+        ${bodyHtml}`;
+
+        addLog(`Génération / impression PDF du bilan (${state.bilanMode}).`);
+        saveState({ pushRemote: false });
+        window.print();
+      }
+
+      function mergePayloadFromRemote(remotePayload) {
+        if (!remotePayload || typeof remotePayload !== "object") return;
+
+        const classMap = new Map(state.classes.map((c) => [c.id, c]));
+        (remotePayload.classes || []).forEach((c) => {
+          if (c && c.id) classMap.set(c.id, c);
+        });
+        state.classes = Array.from(classMap.values());
+
+        const studentMap = new Map(state.students.map((s) => [s.id, s]));
+        (remotePayload.students || []).forEach((s) => {
+          if (s && s.id) studentMap.set(s.id, s);
+        });
+        state.students = Array.from(studentMap.values());
+
+        const seanceMap = new Map(state.seances.map((s) => [s.id, s]));
+        (remotePayload.seances || []).forEach((s) => {
+          if (s && s.id) seanceMap.set(s.id, s);
+        });
+        state.seances = Array.from(seanceMap.values());
+
+        const ascentMap = new Map(state.ascents.map((a) => [a.id, a]));
+        (remotePayload.ascents || []).forEach((a) => {
+          if (!a || !a.id) return;
+          const existing = ascentMap.get(a.id);
+          if (!existing || (a.updatedAt || "") >= (existing.updatedAt || "")) {
+            ascentMap.set(a.id, a);
+          }
+        });
+        state.ascents = Array.from(ascentMap.values()).sort((a, b) =>
+          (b.createdAt || "").localeCompare(a.createdAt || "")
+        );
+
+        const logMap = new Map(state.logs.map((l) => [l.id, l]));
+        (remotePayload.logs || []).forEach((l) => {
+          if (l && l.id) logMap.set(l.id, l);
+        });
+        state.logs = Array.from(logMap.values())
+          .sort((a, b) => (b.ts || "").localeCompare(a.ts || ""))
+          .slice(0, 250);
+      }
+
+      async function syncRemoteAutomatically(opts = { silent: false }) {
+        if (!REMOTE_SYNC_ENDPOINT) {
+          state.remoteSync.pendingSync = false;
+          state.remoteSync.lastSyncAt = new Date().toISOString();
+          safeStorageSet(STORAGE_KEY, JSON.stringify({ ...state, teacherUnlocked: false }));
+          updateNetBadge();
+          if (!opts.silent) {
+            showToast("Sauvegarde locale active (aucun endpoint distant configuré sur le serveur).", "info");
+          }
+          return;
+        }
+
+        if (!navigator.onLine) {
+          state.remoteSync.pendingSync = true;
+          safeStorageSet(STORAGE_KEY, JSON.stringify({ ...state, teacherUnlocked: false }));
+          updateNetBadge();
+          if (!opts.silent) showToast("Hors ligne : synchronisation automatique différée.", "info");
+          return;
+        }
+
+        try {
+          const payloadToPush = {
+            workspace: REMOTE_WORKSPACE_CODE,
+            classes: state.classes,
+            students: state.students,
+            seances: state.seances,
+            ascents: state.ascents,
+            logs: state.logs.slice(0, 100),
+            updatedAt: new Date().toISOString(),
+          };
+
+          const resp = await fetch(REMOTE_SYNC_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payloadToPush),
+          });
+
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+          const remoteData = await resp.json().catch(() => null);
+          if (remoteData && remoteData.payload) {
+            mergePayloadFromRemote(remoteData.payload);
+          }
+
+          state.remoteSync.pendingSync = false;
+          state.remoteSync.lastSyncAt = new Date().toISOString();
+          safeStorageSet(STORAGE_KEY, JSON.stringify({ ...state, teacherUnlocked: false }));
+          updateNetBadge();
+
+          if (!opts.silent) {
+            showToast("Synchronisation distante automatique réussie.", "success");
+          }
+        } catch (err) {
+          state.remoteSync.pendingSync = true;
+          safeStorageSet(STORAGE_KEY, JSON.stringify({ ...state, teacherUnlocked: false }));
+          updateNetBadge();
+          if (!opts.silent) {
+            showToast("Synchronisation distante indisponible : données conservées localement.", "info");
+          }
+        }
+      }
+
+      function addClasse() {
+        const input = document.getElementById("newClasseNameInput");
+        const name = (input.value || "").trim();
+        if (!name) return;
+        const id = "c-" + Date.now();
+        state.classes.push({ id, name });
+        state.selection.classeId = id;
+        input.value = "";
+        addLog(`Ajout de la classe "${name}".`);
+        saveState();
+        renderClassesManager();
+        renderGrimpeView();
+        showToast(`Classe "${name}" ajoutée.`, "success");
+      }
+
+      function deleteClasse(classeId) {
+        if (state.classes.length <= 1) {
+          showToast("Au moins une classe doit rester active.", "error");
+          return;
+        }
+        const cls = state.classes.find((c) => c.id === classeId);
+        state.classes = state.classes.filter((c) => c.id !== classeId);
+        state.students = state.students.filter((s) => s.classeId !== classeId);
+        state.ascents = state.ascents.filter((a) => a.classeId !== classeId);
+        if (state.selection.classeId === classeId) {
+          state.selection.classeId = state.classes[0].id;
+        }
+        addLog(`Suppression de la classe "${cls ? cls.name : classeId}".`);
+        saveState();
+        renderClassesManager();
+        renderGrimpeView();
+      }
+
+      function addStudentToClass() {
+        const sel = document.getElementById("manageClasseSelect");
+        const input = document.getElementById("newStudentNameInput");
+        const classeId = sel.value;
+        const name = (input.value || "").trim();
+        if (!classeId || !name) return;
+        const avatarColor = AVATAR_PALETTE[state.students.length % AVATAR_PALETTE.length];
+        state.students.push({
+          id: "e-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+          classeId,
+          name,
+          avatarColor,
+        });
+        input.value = "";
+        addLog(`Ajout de l'élève "${name}".`);
+        saveState();
+        renderClassesManager();
+        renderGrimpeView();
+        showToast(`Élève "${name}" ajouté.`, "success");
+      }
+
+      function deleteStudent(studentId) {
+        const st = state.students.find((s) => s.id === studentId);
+        state.students = state.students.filter((s) => s.id !== studentId);
+        state.ascents = state.ascents.filter((a) => a.eleveId !== studentId);
+        addLog(`Suppression de l'élève "${st ? st.name : studentId}".`);
+        saveState();
+        renderClassesManager();
+        renderGrimpeView();
+      }
+
+      function addSeance() {
+        const titleInput = document.getElementById("newSeanceNameInput");
+        const dateInput = document.getElementById("newSeanceDateInput");
+        const title = (titleInput.value || "").trim() || `Séance ${state.seances.length + 1}`;
+        const date = dateInput.value || new Date().toISOString().slice(0, 10);
+        const id = "s-" + Date.now();
+        state.seances.unshift({ id, title, date });
+        state.selection.seanceId = id;
+        titleInput.value = "";
+        addLog(`Ajout de la séance "${title}" (${date}).`);
+        saveState();
+        renderClassesManager();
+        renderGrimpeView();
+        showToast(`Séance "${title}" ajoutée.`, "success");
+      }
+
+      function deleteSeance(seanceId) {
+        if (state.seances.length <= 1) {
+          showToast("Au moins une séance doit rester disponible.", "error");
+          return;
+        }
+        state.seances = state.seances.filter((s) => s.id !== seanceId);
+        state.ascents = state.ascents.filter((a) => a.seanceId !== seanceId);
+        if (state.selection.seanceId === seanceId) {
+          state.selection.seanceId = state.seances[0].id;
+        }
+        addLog("Suppression d'une séance.");
+        saveState();
+        renderClassesManager();
+        renderGrimpeView();
+      }
+
+      function renderClassesManager() {
+        const sel = document.getElementById("manageClasseSelect");
+        const studentsBox = document.getElementById("classStudentsList");
+        const seancesBox = document.getElementById("seancesManagerList");
+        const dateInput = document.getElementById("newSeanceDateInput");
+
+        if (dateInput && !dateInput.value) {
+          dateInput.value = new Date().toISOString().slice(0, 10);
+        }
+
+        const activeId = sel.value && state.classes.some((c) => c.id === sel.value)
+          ? sel.value
+          : state.selection.classeId;
+
+        sel.innerHTML = state.classes
+          .map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === activeId ? "selected" : ""}>${escapeHtml(c.name)}</option>`)
+          .join("");
+
+        const students = state.students.filter((s) => s.classeId === activeId);
+        studentsBox.innerHTML = `<div class="flex flex-wrap gap-1.5 pb-1">
+            ${state.classes
+              .map(
+                (c) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-roche-100 border-2 border-roche-900 text-xs font-black">
+                  <span>${escapeHtml(c.name)}</span>
+                  <button type="button" data-delete-classe="${escapeHtml(c.id)}" class="text-rose-700">✕</button>
+                </span>`
+              )
+              .join("")}
+          </div>
+          ${
+            students.length
+              ? students
+                  .map((st) => {
+                    const stats = computeStudentSuccessRate(st.id);
+                    return `<div class="p-2 rounded-xl bg-roche-50 border-2 border-roche-900 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        ${buildAvatarSvg(st.name, st.avatarColor, 36)}
+                        <div class="truncate">
+                          <div class="font-black text-sm truncate">${escapeHtml(st.name)}</div>
+                          <div class="text-[11px] font-bold text-roche-600">${stats.count} voie(s) • Réussite : ${stats.rate}%</div>
+                        </div>
+                      </div>
+                      <button type="button" data-delete-student="${escapeHtml(st.id)}" class="text-xs font-black px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-roche-900">Suppr.</button>
+                    </div>`;
+                  })
+                  .join("")
+              : `<div class="text-xs text-roche-500 font-semibold">Aucun élève dans cette classe.</div>`
+          }`;
+
+        seancesBox.innerHTML = state.seances
+          .map(
+            (se) => `<div class="p-2.5 rounded-xl bg-roche-50 border-2 border-roche-900 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-xs sm:text-sm">${escapeHtml(se.title)}</div>
+                <div class="text-[11px] font-bold text-roche-600">${escapeHtml(se.date)}</div>
+              </div>
+              <button type="button" data-delete-seance="${escapeHtml(se.id)}" class="text-xs font-black px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-roche-900">Suppr.</button>
+            </div>`
+          )
+          .join("");
+      }
+
+      function renderLogsList() {
+        const box = document.getElementById("activityLogList");
+        if (!box) return;
+        if (!state.logs.length) {
+          box.innerHTML = `<div class="text-xs text-roche-500">Aucune entrée dans le journal.</div>`;
+          return;
+        }
+        box.innerHTML = state.logs
+          .map((l) => {
+            const dt = new Date(l.ts);
+            const timeStr = isNaN(dt.getTime()) ? l.ts : dt.toLocaleString("fr-FR");
+            return `<div class="p-2 rounded-lg bg-roche-50 border border-roche-300 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <span class="font-semibold text-roche-800">${escapeHtml(l.text)}</span>
+              <span class="text-[10px] font-mono text-roche-500 shrink-0">${escapeHtml(timeStr)}</span>
+            </div>`;
+          })
+          .join("");
+      }
+
+      function downloadTextFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportLogsTxt() {
+        const content = state.logs
+          .map((l) => `[${new Date(l.ts).toLocaleString("fr-FR")}] ${l.text}`)
+          .join("\n");
+        downloadTextFile(content, `journal_suivi_grimpe_${new Date().toISOString().slice(0, 10)}.txt`, "text/plain");
+      }
+
+      function exportJsonBackup() {
+        const payload = {
+          app: "Suivi de grimpe",
+          exportedAt: new Date().toISOString(),
+          classes: state.classes,
+          students: state.students,
+          seances: state.seances,
+          ascents: state.ascents,
+          logs: state.logs,
+        };
+        downloadTextFile(JSON.stringify(payload, null, 2), `suivi_grimpe_backup_${new Date().toISOString().slice(0, 10)}.json`, "application/json");
+        addLog("Exportation sauvegarde JSON.");
+        saveState({ pushRemote: false });
+      }
+
+      function importJsonBackup(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result || "{}"));
+            mergePayloadFromRemote(data);
+            addLog(`Importation sauvegarde JSON (${file.name}).`);
+            saveState();
+            renderClassesManager();
+            renderGrimpeView();
+            renderLogsList();
+            showToast("Sauvegarde JSON importée et fusionnée.", "success");
+          } catch (err) {
+            showToast("Fichier JSON invalide.", "error");
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = "";
+      }
+
+      function resetAllAppData() {
+        const pinBackup = state.teacherPin;
+        state = createInitialState();
+        state.teacherPin = pinBackup;
+        state.teacherUnlocked = true;
+        saveState({ pushRemote: false });
+        renderGrimpeView();
+        renderClassesManager();
+        renderLogsList();
+        showToast("Données locales réinitialisées.", "info");
+      }
+
+      function updateNetBadge() {
+        const badge = document.getElementById("netBadge");
+        const sub = document.getElementById("headerStatusSub");
+        const online = navigator.onLine;
+
+        if (badge) {
+          if (!online) {
+            badge.textContent = "● Hors-ligne";
+            badge.className = "pop-pill text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-300 text-roche-900";
+          } else if (state.remoteSync.pendingSync) {
+            badge.textContent = "● Sync...";
+            badge.className = "pop-pill text-[11px] font-extrabold px-2 py-1 rounded-lg bg-sky-300 text-roche-900";
+          } else {
+            badge.textContent = "● Auto";
+            badge.className = "pop-pill text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-400 text-roche-900";
+          }
+        }
+
+        if (sub) {
+          sub.textContent = "Synchro auto distante • Hors-ligne prêt";
+        }
+      }
+
+      function handleActionButton(btn) {
+        if (!btn) return;
+        const id = btn.id || "";
+
+        const tabAttr = btn.getAttribute("data-tab");
+        if (tabAttr) {
+          switchTab(tabAttr);
+          return;
+        }
+        if (btn.hasAttribute("data-voie-num")) {
+          state.selection.voieNum = Number(btn.getAttribute("data-voie-num")) || 1;
+          renderVoiePickers();
+          return;
+        }
+        if (btn.hasAttribute("data-voie-color")) {
+          state.selection.colorName = btn.getAttribute("data-voie-color");
+          renderVoiePickers();
+          return;
+        }
+        if (btn.hasAttribute("data-voie-grade")) {
+          state.selection.grade = btn.getAttribute("data-voie-grade");
+          renderVoiePickers();
+          return;
+        }
+        if (btn.hasAttribute("data-voie-height")) {
+          state.selection.heightCode = btn.getAttribute("data-voie-height");
+          renderVoiePickers();
+          return;
+        }
+        if (btn.hasAttribute("data-delete-ascent")) {
+          deleteAscent(btn.getAttribute("data-delete-ascent"));
+          return;
+        }
+        if (btn.hasAttribute("data-delete-classe")) {
+          deleteClasse(btn.getAttribute("data-delete-classe"));
+          return;
+        }
+        if (btn.hasAttribute("data-delete-student")) {
+          deleteStudent(btn.getAttribute("data-delete-student"));
+          return;
+        }
+        if (btn.hasAttribute("data-delete-seance")) {
+          deleteSeance(btn.getAttribute("data-delete-seance"));
+          return;
+        }
+
+        if (id === "lockOrUnlockBtn") handleHeaderTeacherAction();
+        else if (id === "closeToastBtn") hideToast();
+        else if (id === "quickNewSessionBtn") quickNewSession();
+        else if (id === "saveAscentBtn") recordAscent();
+        else if (id === "unlockTeacherBtn") unlockTeacherSpace();
+        else if (id === "btnModeStudent") setBilanMode("student");
+        else if (id === "btnModeSession") setBilanMode("session");
+        else if (id === "btnModeSave") setBilanMode("save");
+        else if (id === "exportPdfBtn") prepareAndPrintPdf();
+        else if (id === "toggleQrBtn") toggleQrPanel();
+        else if (id === "closeQrBtn") document.getElementById("qrBilanBox").classList.add("hidden");
+        else if (id === "forceRemoteSyncBtn") syncRemoteAutomatically({ silent: false });
+        else if (id === "saveNewPinBtn") updateTeacherPin();
+        else if (id === "exportJsonBtn") exportJsonBackup();
+        else if (id === "resetDataBtn") resetAllAppData();
+        else if (id === "exportLogsBtn") exportLogsTxt();
+        else if (id === "addClasseBtn") addClasse();
+        else if (id === "addStudentBtn") addStudentToClass();
+        else if (id === "addSeanceBtn") addSeance();
+      }
+
+      function bindAllEvents() {
+        let lastTriggeredAt = 0;
+        const onPointerOrClick = (e) => {
+          const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+          if (!btn) return;
+          const now = Date.now();
+          if (now - lastTriggeredAt < 120) return;
+          lastTriggeredAt = now;
+          handleActionButton(btn);
+        };
+
+        document.addEventListener("click", onPointerOrClick, false);
+
+        document.getElementById("selectClasse").addEventListener("change", (e) => {
+          state.selection.classeId = e.target.value;
+          const firstStudent = state.students.find((s) => s.classeId === state.selection.classeId);
+          state.selection.eleveId = firstStudent ? firstStudent.id : "";
+          saveState({ pushRemote: false });
+          renderGrimpeView();
+        });
+
+        document.getElementById("selectEleve").addEventListener("change", (e) => {
+          state.selection.eleveId = e.target.value;
+          saveState({ pushRemote: false });
+          renderGrimpeSummary();
+        });
+
+        document.getElementById("selectSeance").addEventListener("change", (e) => {
+          state.selection.seanceId = e.target.value;
+          saveState({ pushRemote: false });
+          renderGrimpeSummary();
+        });
+
+        document.getElementById("teacherPinInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") unlockTeacherSpace();
+        });
+
+        document.getElementById("bilanClasseSelect").addEventListener("change", renderBilans);
+        document.getElementById("bilanEleveSelect").addEventListener("change", renderBilans);
+        document.getElementById("bilanSeanceSelect").addEventListener("change", renderBilans);
+        document.getElementById("importJsonInput").addEventListener("change", importJsonBackup);
+
+        document.getElementById("newClasseNameInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") addClasse();
+        });
+        document.getElementById("manageClasseSelect").addEventListener("change", renderClassesManager);
+        document.getElementById("newStudentNameInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") addStudentToClass();
+        });
+
+        window.addEventListener("online", () => {
+          updateNetBadge();
+          syncRemoteAutomatically({ silent: true });
+        });
+        window.addEventListener("offline", updateNetBadge);
+      }
+
+      function registerServiceWorker() {
+        if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        }
+      }
+
+      function init() {
+        try {
+          bindAllEvents();
+          updateNetBadge();
+          updateHeaderTeacherButton();
+          switchTab("grimpe");
+          registerServiceWorker();
+          if (navigator.onLine) {
+            syncRemoteAutomatically({ silent: true });
+          }
+        } catch (err) {
+          showToast("Initialisation terminée avec avertissement : " + err.message, "error");
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
