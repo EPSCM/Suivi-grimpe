@@ -1,4 +1,4 @@
-const CACHE_NAME = "suivi-de-grimpe-v5-cache-1";
+const CACHE_NAME = "suivi-de-grimpe-v5-cache-2";
 
 const CORE_ASSETS = [
   "./",
@@ -36,13 +36,10 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-
-  // Ne pas intercepter les requêtes API distantes (ex. Supabase) : laisser passer le réseau
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Navigation HTML : réseau d'abord avec repli sur le cache hors-ligne
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -61,7 +58,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Ressources locales (manifest, icônes, scripts) : cache d'abord puis réseau
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
