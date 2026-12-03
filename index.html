@@ -257,7 +257,7 @@
             <span class="text-xs bg-roche-600 px-2 py-0.5 rounded-full border border-roche-300">🏔️ EPS</span>
           </div>
           <div id="headerStatusSub" class="text-[11px] text-roche-200 truncate">
-            Synchro auto distante • Hors-ligne prêt
+            Synchro auto Supabase • Hors-ligne prêt
           </div>
         </div>
       </div>
@@ -489,13 +489,13 @@
         <div class="pop-card p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="font-black text-base">☁️ Gestion distante automatique</h3>
+              <h3 class="font-black text-base">☁️ Synchronisation Supabase automatique</h3>
               <p class="text-xs text-roche-600 font-semibold">
-                La synchronisation distante s'effectue automatiquement dès que la connexion est disponible, sans saisie manuelle.
+                L'URL et la clé API Supabase sont intégrées directement dans le code : les changements sont retrouvés automatiquement sur tous les appareils.
               </p>
             </div>
             <button type="button" id="forceRemoteSyncBtn" class="pop-btn px-3 py-2 rounded-xl bg-sky-300 text-roche-900 font-black text-xs shrink-0">
-              🔄 Actualiser
+              🔄 Synchroniser
             </button>
           </div>
         </div>
@@ -623,9 +623,16 @@
     (function () {
       const STORAGE_KEY = "suivi_de_grimpe_v5_state";
 
-      // Point d'extrémité distant géré automatiquement côté serveur / hébergement (aucune saisie requise dans l'app)
-      const REMOTE_SYNC_ENDPOINT = "";
-      const REMOTE_WORKSPACE_CODE = "GRIMPE-EPS-AUTO";
+      // =====================================================================
+      // CONFIGURATION SUPABASE INTÉGRÉE DIRECTEMENT DANS LE CODE
+      // Renseignez votre URL et votre clé API (anon / publishable) ci-dessous :
+      // =====================================================================
+      const SUPABASE_CONFIG = {
+        url: "",
+        apiKey: "",
+        table: "suivi_grimpe_states",
+        workspaceCode: "GRIMPE-EPS-AUTO",
+      };
 
       const VOIE_COLORS = [
         { name: "Blanc", hex: "#f8fafc", text: "#0f172a" },
@@ -695,7 +702,7 @@
             {
               id: "log-" + Date.now(),
               ts: new Date().toISOString(),
-              text: "Initialisation de Suivi de grimpe (gestion distante automatique & hors-ligne).",
+              text: "Initialisation de Suivi de grimpe (Supabase auto & hors-ligne).",
             }
           ],
           remoteSync: {
@@ -739,6 +746,29 @@
       }
 
       let state = loadState();
+
+      function hasSupabaseCredentials() {
+        return Boolean(
+          String(SUPABASE_CONFIG.url || "").trim() &&
+          String(SUPABASE_CONFIG.apiKey || "").trim()
+        );
+      }
+
+      function getSupabaseRestUrl() {
+        const cleanUrl = String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
+        const table = encodeURIComponent(String(SUPABASE_CONFIG.table || "suivi_grimpe_states").trim());
+        return `${cleanUrl}/rest/v1/${table}`;
+      }
+
+      function getSupabaseHeaders(extra = {}) {
+        const key = String(SUPABASE_CONFIG.apiKey || "").trim();
+        return {
+          apikey: key,
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+          ...extra,
+        };
+      }
 
       function saveState(options = { pushRemote: true }) {
         const toSave = { ...state, teacherUnlocked: false };
@@ -1714,14 +1744,24 @@
           .slice(0, 250);
       }
 
+      function rerenderActiveViewAfterSync() {
+        if (state.activeTab === "grimpe") {
+          renderGrimpeView();
+        } else if (state.teacherUnlocked && state.activeTab === "bilans") {
+          if (state.bilanMode === "save") renderLogsList();
+          else renderBilans();
+        } else if (state.teacherUnlocked && state.activeTab === "classes") {
+          renderClassesManager();
+        }
+      }
+
       async function syncRemoteAutomatically(opts = { silent: false }) {
-        if (!REMOTE_SYNC_ENDPOINT) {
+        if (!hasSupabaseCredentials()) {
           state.remoteSync.pendingSync = false;
-          state.remoteSync.lastSyncAt = new Date().toISOString();
           safeStorageSet(STORAGE_KEY, JSON.stringify({ ...state, teacherUnlocked: false }));
           updateNetBadge();
           if (!opts.silent) {
-            showToast("Sauvegarde locale active (aucun endpoint distant configuré sur le serveur).", "info");
+            showToast("Renseignez SUPABASE_CONFIG.url et SUPABASE_CONFIG.apiKey dans le code.", "info");
           }
           return;
         }
@@ -1730,48 +1770,68 @@
           state.remoteSync.pendingSync = true;
           safeStorageSet(STORAGE_KEY, JSON.stringify({ ...state, teacherUnlocked: false }));
           updateNetBadge();
-          if (!opts.silent) showToast("Hors ligne : synchronisation automatique différée.", "info");
+          if (!opts.silent) showToast("Hors ligne : synchronisation différée.", "info");
           return;
         }
 
+        const baseUrl = getSupabaseRestUrl();
+        const wsParam = encodeURIComponent(SUPABASE_CONFIG.workspaceCode || "GRIMPE-EPS-AUTO");
+
         try {
+          // 1. Récupération de l'état distant existant pour fusionner les changements d'autres appareils
+          const pullResp = await fetch(`${baseUrl}?workspace_id=eq.${wsParam}&select=payload,updated_at`, {
+            method: "GET",
+            headers: getSupabaseHeaders(),
+          });
+          if (!pullResp.ok) throw new Error(`GET HTTP ${pullResp.status}`);
+          const rows = await pullResp.json();
+          if (Array.isArray(rows) && rows.length > 0 && rows[0] && rows[0].payload) {
+            mergePayloadFromRemote(rows[0].payload);
+          }
+
+          // 2. Envoi de l'état consolidé vers Supabase
+          const nowIso = new Date().toISOString();
           const payloadToPush = {
-            workspace: REMOTE_WORKSPACE_CODE,
+            workspace: SUPABASE_CONFIG.workspaceCode || "GRIMPE-EPS-AUTO",
             classes: state.classes,
             students: state.students,
             seances: state.seances,
             ascents: state.ascents,
-            logs: state.logs.slice(0, 100),
-            updatedAt: new Date().toISOString(),
+            logs: state.logs.slice(0, 120),
+            updatedAt: nowIso,
           };
 
-          const resp = await fetch(REMOTE_SYNC_ENDPOINT, {
+          const pushResp = await fetch(`${baseUrl}?on_conflict=workspace_id`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payloadToPush),
+            headers: getSupabaseHeaders({
+              Prefer: "resolution=merge-duplicates,return=minimal",
+            }),
+            body: JSON.stringify([
+              {
+                workspace_id: SUPABASE_CONFIG.workspaceCode || "GRIMPE-EPS-AUTO",
+                payload: payloadToPush,
+                updated_at: nowIso,
+              },
+            ]),
           });
 
-          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-
-          const remoteData = await resp.json().catch(() => null);
-          if (remoteData && remoteData.payload) {
-            mergePayloadFromRemote(remoteData.payload);
-          }
+          if (!pushResp.ok) throw new Error(`POST HTTP ${pushResp.status}`);
 
           state.remoteSync.pendingSync = false;
-          state.remoteSync.lastSyncAt = new Date().toISOString();
+          state.remoteSync.lastSyncAt = nowIso;
           safeStorageSet(STORAGE_KEY, JSON.stringify({ ...state, teacherUnlocked: false }));
           updateNetBadge();
+          rerenderActiveViewAfterSync();
 
           if (!opts.silent) {
-            showToast("Synchronisation distante automatique réussie.", "success");
+            showToast("Synchronisation Supabase réussie sur tous les appareils.", "success");
           }
         } catch (err) {
           state.remoteSync.pendingSync = true;
           safeStorageSet(STORAGE_KEY, JSON.stringify({ ...state, teacherUnlocked: false }));
           updateNetBadge();
           if (!opts.silent) {
-            showToast("Synchronisation distante indisponible : données conservées localement.", "info");
+            showToast("Synchro Supabase indisponible : données conservées en local.", "info");
           }
         }
       }
@@ -2023,10 +2083,14 @@
         const badge = document.getElementById("netBadge");
         const sub = document.getElementById("headerStatusSub");
         const online = navigator.onLine;
+        const configured = hasSupabaseCredentials();
 
         if (badge) {
           if (!online) {
             badge.textContent = "● Hors-ligne";
+            badge.className = "pop-pill text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-300 text-roche-900";
+          } else if (!configured) {
+            badge.textContent = "● Config";
             badge.className = "pop-pill text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-300 text-roche-900";
           } else if (state.remoteSync.pendingSync) {
             badge.textContent = "● Sync...";
@@ -2038,7 +2102,9 @@
         }
 
         if (sub) {
-          sub.textContent = "Synchro auto distante • Hors-ligne prêt";
+          sub.textContent = configured
+            ? "Synchro auto Supabase • Hors-ligne prêt"
+            : "Local actif • Renseignez SUPABASE_CONFIG dans le code";
         }
       }
 
@@ -2179,7 +2245,7 @@
           updateHeaderTeacherButton();
           switchTab("grimpe");
           registerServiceWorker();
-          if (navigator.onLine) {
+          if (navigator.onLine && hasSupabaseCredentials()) {
             syncRemoteAutomatically({ silent: true });
           }
         } catch (err) {
