@@ -604,7 +604,10 @@
 
       <!-- Gérer les séances -->
       <div class="pop-card p-3.5 space-y-3">
-        <h3 class="font-black text-sm">📅 Séances d'escalade</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-black text-sm">📅 Séances d'escalade</h3>
+          <span id="seancesActiveClassBadge" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-200 border border-roche-900">Classe</span>
+        </div>
         <div class="flex flex-wrap sm:flex-nowrap gap-2">
           <input id="newSeanceNameInput" type="text" placeholder="Titre (ex: Séance 3 - Bloc & Dévers)"
             class="flex-1 p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm" />
@@ -707,8 +710,9 @@
             { id: "e-4", classeId: "c-1pro", name: "Noah", avatarColor: "#fca5a5" },
           ],
           seances: [
-            { id: "s-1", title: "Séance 1 — Prise en main & assurage", date: today },
-            { id: "s-2", title: "Séance 2 — Lecture d'itinéraire", date: today },
+            { id: "s-1", classeId: "c-2gt1", title: "Séance 1 — Prise en main & assurage", date: today },
+            { id: "s-2", classeId: "c-2gt1", title: "Séance 2 — Lecture d'itinéraire", date: today },
+            { id: "s-3", classeId: "c-1pro", title: "Séance 1 — Prise en main & assurage", date: today },
           ],
           ascents: [],
           logs: [
@@ -742,13 +746,41 @@
           if (!raw) return createInitialState();
           const parsed = JSON.parse(raw);
           const base = createInitialState();
+          const mergedClasses = Array.isArray(parsed.classes) && parsed.classes.length ? parsed.classes : base.classes;
+          const rawSeances = Array.isArray(parsed.seances) ? parsed.seances : base.seances;
+          const normalizedSeances = [];
+          rawSeances.forEach((se) => {
+            if (se.classeId) {
+              normalizedSeances.push(se);
+            } else {
+              mergedClasses.forEach((cls, idx) => {
+                normalizedSeances.push({
+                  ...se,
+                  id: idx === 0 ? se.id : `${se.id}-${cls.id}`,
+                  classeId: cls.id,
+                });
+              });
+            }
+          });
+          const rawAscents = Array.isArray(parsed.ascents) ? parsed.ascents : [];
+          const normalizedAscents = rawAscents.map((a) => {
+            if (a.classeId && a.classeId !== mergedClasses[0].id) {
+              const mappedId = `${a.seanceId}-${a.classeId}`;
+              if (normalizedSeances.some((s) => s.id === mappedId)) {
+                return { ...a, seanceId: mappedId };
+              }
+            }
+            return a;
+          });
           return {
             ...base,
             ...parsed,
+            classes: mergedClasses,
+            seances: normalizedSeances,
+            ascents: normalizedAscents,
             teacherUnlocked: false,
             bilanMode: parsed.bilanMode === "save" ? "student" : (parsed.bilanMode || "student"),
             selection: { ...base.selection, ...(parsed.selection || {}) },
-            
           };
         } catch (e) {
           return createInitialState();
@@ -1016,6 +1048,22 @@
         showToast("Nouveau code enseignant enregistré.", "success");
       }
 
+      function getClassSeances(classeId) {
+        const targetId = classeId || state.selection.classeId;
+        let list = state.seances.filter((s) => s.classeId === targetId);
+        if (!list.length && targetId) {
+          const defaultSeance = {
+            id: "s-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+            classeId: targetId,
+            title: "Séance 1",
+            date: new Date().toISOString().slice(0, 10),
+          };
+          state.seances.push(defaultSeance);
+          list = [defaultSeance];
+        }
+        return list;
+      }
+
       function renderGrimpeView() {
         const selClasse = document.getElementById("selectClasse");
         const selEleve = document.getElementById("selectEleve");
@@ -1041,14 +1089,12 @@
           ? classStudents.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === state.selection.eleveId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")
           : `<option value="">Aucun élève dans cette classe</option>`;
 
-        if (!state.seances.length) {
-          state.seances.push({ id: "s-" + Date.now(), title: "Séance 1", date: new Date().toISOString().slice(0, 10) });
-        }
-        if (!state.seances.some((s) => s.id === state.selection.seanceId)) {
-          state.selection.seanceId = state.seances[0].id;
+        const classSeances = getClassSeances(state.selection.classeId);
+        if (!classSeances.some((s) => s.id === state.selection.seanceId)) {
+          state.selection.seanceId = classSeances[0].id;
         }
 
-        selSeance.innerHTML = state.seances
+        selSeance.innerHTML = classSeances
           .map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === state.selection.seanceId ? "selected" : ""}>${escapeHtml(s.title)} (${escapeHtml(s.date)})</option>`)
           .join("");
 
@@ -1057,15 +1103,19 @@
       }
 
       function quickNewSession() {
-        const idx = state.seances.length + 1;
+        const classeId = state.selection.classeId;
+        const cls = state.classes.find((c) => c.id === classeId);
+        const classSeances = getClassSeances(classeId);
+        const idx = classSeances.length + 1;
         const today = new Date().toISOString().slice(0, 10);
         const id = "s-" + Date.now();
-        state.seances.unshift({ id, title: `Séance ${idx}`, date: today });
+        const title = `Séance ${idx}`;
+        state.seances.unshift({ id, classeId, title, date: today });
         state.selection.seanceId = id;
-        addLog(`Création rapide de la ${state.seances[0].title}.`);
+        addLog(`Création rapide de "${title}" pour la classe ${cls ? cls.name : ""}.`);
         saveState();
         renderGrimpeView();
-        showToast(`Nouvelle séance "${state.seances[0].title}" créée.`, "success");
+        showToast(`Nouvelle séance "${title}" créée pour ${cls ? cls.name : "la classe"}.`, "success");
       }
 
       function renderVoiePickers() {
@@ -1272,14 +1322,17 @@
           ? studentsInClass.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === currentStudentId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")
           : `<option value="">Aucun élève</option>`;
 
-        const currentSeanceId = selSeance.value && (selSeance.value === "ALL" || state.seances.some((s) => s.id === selSeance.value))
+        const classSeances = getClassSeances(currentClassId);
+        selectedSessionIds = selectedSessionIds.filter((sid) => classSeances.some((s) => s.id === sid));
+
+        const currentSeanceId = selSeance.value && (selSeance.value === "ALL" || classSeances.some((s) => s.id === selSeance.value))
           ? selSeance.value
           : "ALL";
 
         selSeance.innerHTML = `<option value="ALL" ${currentSeanceId === "ALL" ? "selected" : ""}>Toutes les séances (évolution)</option>` +
-          state.seances.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === currentSeanceId ? "selected" : ""}>${escapeHtml(s.title)} (${escapeHtml(s.date)})</option>`).join("");
+          classSeances.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === currentSeanceId ? "selected" : ""}>${escapeHtml(s.title)} (${escapeHtml(s.date)})</option>`).join("");
 
-        renderMultiSessionCheckboxes();
+        renderMultiSessionCheckboxes(currentClassId);
         const effectiveScope = getEffectiveSessionScope(currentSeanceId);
 
         if (state.bilanMode === "session") {
@@ -1432,10 +1485,11 @@
         return selectValue || "ALL";
       }
 
-      function renderMultiSessionCheckboxes() {
+      function renderMultiSessionCheckboxes(classeId = null) {
         const box = document.getElementById("multiSessionCheckboxes");
         if (!box) return;
-        const ordered = [...state.seances].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        const targetClassId = classeId || (document.getElementById("bilanClasseSelect") && document.getElementById("bilanClasseSelect").value) || state.selection.classeId;
+        const ordered = [...getClassSeances(targetClassId)].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
         if (!ordered.length) {
           box.innerHTML = `<span class="text-[11px] text-roche-500">Aucune séance.</span>`;
           return;
@@ -1468,7 +1522,7 @@
           return;
         }
 
-        const orderedAllSeances = [...state.seances].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        const orderedAllSeances = [...getClassSeances(classeId)].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
         const lastSeance = orderedAllSeances.length ? orderedAllSeances[orderedAllSeances.length - 1] : null;
         const lastSeanceStats = lastSeance ? computeStudentSuccessRate(student.id, lastSeance.id) : { rate: 0, count: 0, tops: 0 };
         const lastSeanceAscents = lastSeance
@@ -1732,8 +1786,9 @@
         const classe = state.classes.find((c) => c.id === classeId);
         const studentsInClass = state.students.filter((s) => s.classeId === classeId);
 
+        const classSeances = getClassSeances(classeId);
         if (!seanceFilterId || seanceFilterId === "ALL" || Array.isArray(seanceFilterId)) {
-          const orderedSeances = [...state.seances]
+          const orderedSeances = [...classSeances]
             .filter((s) => matchesSessionScope(s.id, seanceFilterId))
             .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
           if (!orderedSeances.length) {
@@ -1746,7 +1801,7 @@
           return;
         }
 
-        const seance = state.seances.find((s) => s.id === seanceFilterId) || state.seances[0] || null;
+        const seance = classSeances.find((s) => s.id === seanceFilterId) || classSeances[0] || null;
         area.innerHTML = buildSingleSessionCardHtml(classe, studentsInClass, seance, false);
       }
 
@@ -1888,7 +1943,7 @@
         const studentsInClass = state.students.filter((s) => s.classeId === (classe ? classe.id : classeId));
         const activeStudent = studentsInClass.find((s) => s.id === studentId) || studentsInClass[0] || null;
 
-        const scopedSeances = [...state.seances]
+        const scopedSeances = [...getClassSeances(classeId)]
           .filter((s) => matchesSessionScope(s.id, effectiveScope))
           .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 
@@ -2051,7 +2106,7 @@
         const studentsInClass = state.students.filter((s) => s.classeId === (classe ? classe.id : classeId));
         const isoDate = new Date().toISOString().slice(0, 10);
 
-        const matchingSeances = [...state.seances]
+        const matchingSeances = [...getClassSeances(classeId)]
           .filter((s) => matchesSessionScope(s.id, effectiveScope))
           .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
         const sessionDatesList = matchingSeances.map((s) => s.date).filter(Boolean);
@@ -2410,7 +2465,7 @@
         const seanceFilterId = document.getElementById("bilanSeanceSelect").value;
         const effectiveScope = getEffectiveSessionScope(seanceFilterId);
         const classe = state.classes.find((c) => c.id === classeId);
-        const scopedSeances = [...state.seances]
+        const scopedSeances = [...getClassSeances(classeId)]
           .filter((s) => matchesSessionScope(s.id, effectiveScope))
           .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
         const singleScopedSeance = scopedSeances.length === 1 ? scopedSeances[0] : null;
@@ -2526,7 +2581,7 @@
           }
 
           if (!effectiveScope || effectiveScope === "ALL" || Array.isArray(effectiveScope)) {
-            const orderedSeances = [...state.seances]
+            const orderedSeances = [...getClassSeances(classeId)]
               .filter((s) => matchesSessionScope(s.id, effectiveScope))
               .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
             const scopedDates = orderedSeances.map((s) => s.date).filter(Boolean);
@@ -2600,7 +2655,10 @@
 
         const seanceMap = new Map(state.seances.map((s) => [s.id, s]));
         (importedPayload.seances || []).forEach((s) => {
-          if (s && s.id) seanceMap.set(s.id, s);
+          if (s && s.id) {
+            const withClass = s.classeId ? s : { ...s, classeId: state.classes[0] ? state.classes[0].id : "c-2gt1" };
+            seanceMap.set(withClass.id, withClass);
+          }
         });
         state.seances = Array.from(seanceMap.values());
 
@@ -2631,13 +2689,23 @@
         if (!name) return;
         const id = "c-" + Date.now();
         state.classes.push({ id, name });
+        const firstSeanceId = "s-" + (Date.now() + 1);
+        state.seances.unshift({
+          id: firstSeanceId,
+          classeId: id,
+          title: "Séance 1",
+          date: new Date().toISOString().slice(0, 10),
+        });
         state.selection.classeId = id;
+        state.selection.seanceId = firstSeanceId;
         input.value = "";
-        addLog(`Ajout de la classe "${name}".`);
+        const manageSel = document.getElementById("manageClasseSelect");
+        if (manageSel) manageSel.value = id;
+        addLog(`Ajout de la classe "${name}" avec sa Séance 1 dédiée.`);
         saveState();
         renderClassesManager();
         renderGrimpeView();
-        showToast(`Classe "${name}" ajoutée.`, "success");
+        showToast(`Classe "${name}" ajoutée avec ses séances propres.`, "success");
       }
 
       function deleteClasse(classeId) {
@@ -2648,6 +2716,7 @@
         const cls = state.classes.find((c) => c.id === classeId);
         state.classes = state.classes.filter((c) => c.id !== classeId);
         state.students = state.students.filter((s) => s.classeId !== classeId);
+        state.seances = state.seances.filter((s) => s.classeId !== classeId);
         state.ascents = state.ascents.filter((a) => a.classeId !== classeId);
         if (state.selection.classeId === classeId) {
           state.selection.classeId = state.classes[0].id;
@@ -2690,19 +2759,25 @@
       }
 
       function addSeance() {
+        const manageSel = document.getElementById("manageClasseSelect");
+        const classeId = (manageSel && manageSel.value) || state.selection.classeId;
+        const cls = state.classes.find((c) => c.id === classeId);
+        const classSeances = getClassSeances(classeId);
         const titleInput = document.getElementById("newSeanceNameInput");
         const dateInput = document.getElementById("newSeanceDateInput");
-        const title = (titleInput.value || "").trim() || `Séance ${state.seances.length + 1}`;
+        const title = (titleInput.value || "").trim() || `Séance ${classSeances.length + 1}`;
         const date = dateInput.value || new Date().toISOString().slice(0, 10);
         const id = "s-" + Date.now();
-        state.seances.unshift({ id, title, date });
-        state.selection.seanceId = id;
+        state.seances.unshift({ id, classeId, title, date });
+        if (state.selection.classeId === classeId) {
+          state.selection.seanceId = id;
+        }
         titleInput.value = "";
-        addLog(`Ajout de la séance "${title}" (${date}).`);
+        addLog(`Ajout de la séance "${title}" (${date}) pour la classe ${cls ? cls.name : ""}.`);
         saveState();
         renderClassesManager();
         renderGrimpeView();
-        showToast(`Séance "${title}" ajoutée.`, "success");
+        showToast(`Séance "${title}" ajoutée à ${cls ? cls.name : "la classe"}.`, "success");
       }
 
       function startEditSeance(seanceId) {
@@ -2748,14 +2823,18 @@
       }
 
       function deleteSeance(seanceId) {
-        if (state.seances.length <= 1) {
-          showToast("Au moins une séance doit rester disponible.", "error");
+        const target = state.seances.find((s) => s.id === seanceId);
+        const targetClassId = target ? target.classeId : state.selection.classeId;
+        const classSeances = getClassSeances(targetClassId);
+        if (classSeances.length <= 1) {
+          showToast("Au moins une séance doit rester disponible pour cette classe.", "error");
           return;
         }
         state.seances = state.seances.filter((s) => s.id !== seanceId);
         state.ascents = state.ascents.filter((a) => a.seanceId !== seanceId);
         if (state.selection.seanceId === seanceId) {
-          state.selection.seanceId = state.seances[0].id;
+          const remaining = getClassSeances(targetClassId);
+          state.selection.seanceId = remaining[0].id;
         }
         addLog("Suppression d'une séance.");
         saveState();
@@ -2812,8 +2891,14 @@
               : `<div class="text-xs text-roche-500 font-semibold">Aucun élève dans cette classe.</div>`
           }`;
 
+        const activeClassObj = state.classes.find((c) => c.id === activeId);
+        const classBadgeEl = document.getElementById("seancesActiveClassBadge");
+        if (classBadgeEl) {
+          classBadgeEl.textContent = `Classe : ${activeClassObj ? activeClassObj.name : ""}`;
+        }
+        const classSeancesList = getClassSeances(activeId);
         const editingId = state.editingSeanceId || "";
-        seancesBox.innerHTML = state.seances
+        seancesBox.innerHTML = classSeancesList
           .map((se) => {
             if (se.id === editingId) {
               return `<div class="p-2.5 rounded-xl bg-amber-50 border-2 border-roche-900 space-y-2">
@@ -3012,7 +3097,8 @@
         else if (id === "exportAllIndividualPdfBtn") exportFullClassBySessionPdf();
         else if (id === "toggleQrBtn") toggleQrPanel();
         else if (id === "selectAllSessionsBtn") {
-          selectedSessionIds = state.seances.map((s) => s.id);
+          const bilanClsId = (document.getElementById("bilanClasseSelect") && document.getElementById("bilanClasseSelect").value) || state.selection.classeId;
+          selectedSessionIds = getClassSeances(bilanClsId).map((s) => s.id);
           renderBilans();
         }
         else if (id === "clearSessionsSelectionBtn") {
@@ -3069,7 +3155,12 @@
           if (e.key === "Enter") unlockTeacherSpace();
         });
 
-        document.getElementById("bilanClasseSelect").addEventListener("change", renderBilans);
+        document.getElementById("bilanClasseSelect").addEventListener("change", () => {
+          selectedSessionIds = [];
+          const selSeance = document.getElementById("bilanSeanceSelect");
+          if (selSeance) selSeance.value = "ALL";
+          renderBilans();
+        });
         document.getElementById("bilanEleveSelect").addEventListener("change", renderBilans);
         document.getElementById("bilanSeanceSelect").addEventListener("change", () => {
           selectedSessionIds = [];
