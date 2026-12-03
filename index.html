@@ -233,9 +233,21 @@
         size: A4 portrait;
         margin: 10mm;
       }
+      .session-bilan-page-break {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .session-bilan-page-break:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
     }
     .print-only-block {
       display: none;
+    }
+    .session-bilan-page-break {
+      page-break-after: always;
+      break-after: page;
     }
   </style>
 </head>
@@ -405,7 +417,7 @@
 
         <div class="space-y-2">
           <label for="teacherPinInput" class="block text-xs font-black uppercase text-roche-700">Code d'accès enseignant</label>
-          <input id="teacherPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Code (défaut : 1234)"
+          <input id="teacherPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Code enseignant"
             class="w-full p-3 rounded-xl border-2 border-roche-900 bg-roche-50 font-black text-lg tracking-widest text-center" />
         </div>
 
@@ -414,7 +426,7 @@
         </button>
 
         <div class="text-[11px] text-roche-500 font-semibold text-center">
-          Code par défaut : <span class="font-black text-roche-700">1234</span> (modifiable dans Sauvegarde au sein de Bilans).
+          Définissez ou saisissez votre code enseignant (modifiable dans Sauvegarde au sein de Bilans).
         </div>
       </div>
     </section>
@@ -439,45 +451,64 @@
           </div>
         </div>
 
-        <div id="bilanFiltersBar" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div>
-            <label for="bilanClasseSelect" class="block text-xs font-black uppercase text-roche-700 mb-1">🏫 Classe</label>
-            <select id="bilanClasseSelect" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm"></select>
+        <div id="bilanFiltersBar" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="bilanClasseSelect" class="block text-xs font-black uppercase text-roche-700 mb-1">🏫 Classe</label>
+              <select id="bilanClasseSelect" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm"></select>
+            </div>
+            <div id="bilanStudentFilterWrap">
+              <label for="bilanEleveSelect" class="block text-xs font-black uppercase text-roche-700 mb-1">🎒 Élève</label>
+              <select id="bilanEleveSelect" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm"></select>
+            </div>
+            <div>
+              <label for="bilanSeanceSelect" class="block text-xs font-black uppercase text-roche-700 mb-1">📅 Séance</label>
+              <select id="bilanSeanceSelect" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm"></select>
+            </div>
           </div>
-          <div id="bilanStudentFilterWrap">
-            <label for="bilanEleveSelect" class="block text-xs font-black uppercase text-roche-700 mb-1">🎒 Élève</label>
-            <select id="bilanEleveSelect" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm"></select>
-          </div>
-          <div>
-            <label for="bilanSeanceSelect" class="block text-xs font-black uppercase text-roche-700 mb-1">📅 Séance</label>
-            <select id="bilanSeanceSelect" class="w-full p-2.5 rounded-xl border-2 border-roche-900 bg-roche-50 font-bold text-sm"></select>
+
+          <!-- Sélection d'une ou plusieurs séances -->
+          <div id="multiSessionSelectorBox" class="p-2.5 rounded-xl bg-roche-50 border-2 border-roche-900 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-black uppercase text-roche-700">🗓️ Sélection d'une ou plusieurs séances</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="selectAllSessionsBtn" class="pop-pill px-2 py-0.5 rounded text-[11px] font-black bg-white text-roche-900">Toutes</button>
+                <button type="button" id="clearSessionsSelectionBtn" class="pop-pill px-2 py-0.5 rounded text-[11px] font-black bg-white text-roche-900">Aucune</button>
+              </div>
+            </div>
+            <div id="multiSessionCheckboxes" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
         <div id="bilanActionButtons" class="flex flex-wrap gap-2 pt-1">
+          <button type="button" id="exportAllIndividualPdfBtn" class="pop-btn px-3.5 py-2.5 rounded-xl bg-amber-300 text-roche-900 font-black text-xs sm:text-sm flex items-center gap-1.5">
+            👥 Bilan Individuel Tous Élèves (Même Document)
+          </button>
           <button type="button" id="exportPdfBtn" class="pop-btn px-3.5 py-2.5 rounded-xl bg-emerald-400 text-roche-900 font-black text-xs sm:text-sm flex items-center gap-1.5">
-            📄 Exporter Fiche Bilan PDF
+            📄 Exporter Bilan PDF
           </button>
           <button type="button" id="toggleQrBtn" class="pop-btn px-3.5 py-2.5 rounded-xl bg-sky-300 text-roche-900 font-black text-xs sm:text-sm flex items-center gap-1.5">
-            🔳 QR Code Bilan (Élève / Classe)
+            🔳 Afficher QR Code
           </button>
         </div>
       </div>
 
-      <!-- Bloc QR Code Bilan (Élève ou Classe) -->
+      <!-- Bloc QR Code unique adapté à l'onglet actif, à l'élève et aux séances sélectionnées -->
       <div id="qrBilanBox" class="hidden pop-card p-4 space-y-3 bg-roche-50">
-        <div class="flex items-center justify-between">
-          <h3 id="qrBilanTitle" class="font-black text-sm">🔳 QR Code Bilan</h3>
-          <button type="button" id="closeQrBtn" class="text-xs font-black px-2 py-0.5 rounded bg-white border-2 border-roche-900">Fermer</button>
-        </div>
-        <div class="flex flex-col sm:flex-row items-center gap-4">
-          <div id="qrSvgContainer" class="p-3 bg-white rounded-xl border-2 border-roche-900 shrink-0"></div>
-          <div class="space-y-1.5 text-xs min-w-0 flex-1">
-            <div id="qrSummaryText" class="font-bold text-roche-800 break-words"></div>
-            <div class="text-[11px] text-roche-600">
-              QR Code généré automatiquement à taille adaptée pour un scan rapide en fin de séance.
-            </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="qrBilanTitle" class="font-black text-sm">🔳 QR Codes</h3>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="closeQrBtn" class="text-xs font-black px-2 py-0.5 rounded bg-white border-2 border-roche-900">Fermer</button>
           </div>
+        </div>
+
+        <div id="qrSummaryText" class="font-bold text-xs text-roche-800 break-words"></div>
+
+        <div id="qrCardsGrid" class="flex justify-center"></div>
+
+        <div class="space-y-1.5 text-xs">
+          <div class="text-[11px] font-black uppercase text-roche-700">📋 Aperçu détaillé des données (séances & niveaux topés)</div>
+          <div id="qrDocumentPreview" class="max-h-60 overflow-y-auto p-2.5 rounded-xl bg-white border-2 border-roche-900 space-y-2 text-[11px]"></div>
         </div>
       </div>
 
@@ -652,7 +683,7 @@
       function createInitialState() {
         const today = new Date().toISOString().slice(0, 10);
         return {
-          teacherPin: "1234",
+          teacherPin: "",
           teacherUnlocked: false,
           activeTab: "grimpe",
           bilanMode: "student",
@@ -687,6 +718,7 @@
               text: "Initialisation de Suivi de grimpe (sauvegarde locale • transfert via Bilans et QR code).",
             }
           ],
+
         };
       }
 
@@ -716,6 +748,7 @@
             teacherUnlocked: false,
             bilanMode: parsed.bilanMode === "save" ? "student" : (parsed.bilanMode || "student"),
             selection: { ...base.selection, ...(parsed.selection || {}) },
+            
           };
         } catch (e) {
           return createInitialState();
@@ -782,10 +815,45 @@
         return VOIE_COLORS.find((c) => c.name === name) || VOIE_COLORS[0];
       }
 
-      function computeStudentSuccessRate(studentId, seanceId = null) {
+      function getToppedPerformance(studentId, seanceFilter = null) {
         const list = state.ascents.filter((a) => {
           if (a.eleveId !== studentId) return false;
-          if (seanceId && a.seanceId !== seanceId) return false;
+          if (!seanceFilter || seanceFilter === "ALL") return true;
+          if (Array.isArray(seanceFilter)) return seanceFilter.includes(a.seanceId);
+          return a.seanceId === seanceFilter;
+        });
+        const topped = list.filter((a) => a.heightCode === "TOP");
+        if (!topped.length) {
+          return {
+            topCount: 0,
+            bestTopAscent: null,
+            maxTopGrade: "—",
+            bestRouteLabel: "Aucune voie topée",
+          };
+        }
+        let bestTop = topped[0];
+        let bestGradeIdx = GRADES.indexOf(bestTop.grade);
+        for (let i = 1; i < topped.length; i++) {
+          const cand = topped[i];
+          const idx = GRADES.indexOf(cand.grade);
+          if (idx > bestGradeIdx || (idx === bestGradeIdx && cand.voieNum > bestTop.voieNum)) {
+            bestTop = cand;
+            bestGradeIdx = idx;
+          }
+        }
+        const maxGrade = bestGradeIdx >= 0 ? GRADES[bestGradeIdx] : bestTop.grade;
+        return {
+          topCount: topped.length,
+          bestTopAscent: bestTop,
+          maxTopGrade: maxGrade,
+          bestRouteLabel: `Voie #${bestTop.voieNum} (${bestTop.colorName}, ${bestTop.grade})`,
+        };
+      }
+
+      function computeStudentSuccessRate(studentId, seanceScope = null) {
+        const list = state.ascents.filter((a) => {
+          if (a.eleveId !== studentId) return false;
+          if (!matchesSessionScope(a.seanceId, seanceScope)) return false;
           return true;
         });
         if (!list.length) return { rate: 0, count: 0, tops: 0, avgScore: 0 };
@@ -909,6 +977,20 @@
       function unlockTeacherSpace() {
         const input = document.getElementById("teacherPinInput");
         const entered = (input ? input.value : "").trim();
+        if (!state.teacherPin) {
+          if (entered.length < 4) {
+            showToast("Définissez d'abord un code enseignant d'au moins 4 caractères.", "error");
+            return;
+          }
+          state.teacherPin = entered;
+          state.teacherUnlocked = true;
+          addLog("Création du code d'accès enseignant et déverrouillage.");
+          saveState();
+          updateHeaderTeacherButton();
+          switchTab(TEACHER_TABS.includes(state.activeTab) ? state.activeTab : "bilans");
+          showToast("Code enseignant enregistré et espace déverrouillé.", "success");
+          return;
+        }
         if (entered === String(state.teacherPin)) {
           state.teacherUnlocked = true;
           addLog("Déverrouillage de l'Espace Enseignant.");
@@ -916,7 +998,7 @@
           switchTab(TEACHER_TABS.includes(state.activeTab) ? state.activeTab : "bilans");
           showToast("Espace Enseignant déverrouillé.", "success");
         } else {
-          showToast("Code enseignant incorrect (défaut : 1234).", "error");
+          showToast("Code enseignant incorrect.", "error");
         }
       }
 
@@ -1125,7 +1207,8 @@
       }
 
       function setBilanMode(mode) {
-        state.bilanMode = mode;
+        const cleanMode = mode === "fiche" ? "student" : mode;
+        state.bilanMode = cleanMode;
         const btnSt = document.getElementById("btnModeStudent");
         const btnSe = document.getElementById("btnModeSession");
         const btnSv = document.getElementById("btnModeSave");
@@ -1136,11 +1219,11 @@
         const saveArea = document.getElementById("bilanSaveArea");
         const qrBox = document.getElementById("qrBilanBox");
 
-        btnSt.className = "pop-pill px-3 py-1.5 rounded-xl text-xs font-black " + (mode === "student" ? "bg-roche-800 text-white" : "bg-roche-100 text-roche-900");
-        btnSe.className = "pop-pill px-3 py-1.5 rounded-xl text-xs font-black " + (mode === "session" ? "bg-roche-800 text-white" : "bg-roche-100 text-roche-900");
-        btnSv.className = "pop-pill px-3 py-1.5 rounded-xl text-xs font-black " + (mode === "save" ? "bg-roche-800 text-white" : "bg-roche-100 text-roche-900");
+        btnSt.className = "pop-pill px-3 py-1.5 rounded-xl text-xs font-black " + (cleanMode === "student" ? "bg-roche-800 text-white" : "bg-roche-100 text-roche-900");
+        btnSe.className = "pop-pill px-3 py-1.5 rounded-xl text-xs font-black " + (cleanMode === "session" ? "bg-roche-800 text-white" : "bg-roche-100 text-roche-900");
+        btnSv.className = "pop-pill px-3 py-1.5 rounded-xl text-xs font-black " + (cleanMode === "save" ? "bg-roche-800 text-white" : "bg-roche-100 text-roche-900");
 
-        if (mode === "save") {
+        if (cleanMode === "save") {
           filtersBar.classList.add("hidden");
           actionBtns.classList.add("hidden");
           contentArea.classList.add("hidden");
@@ -1152,7 +1235,7 @@
           actionBtns.classList.remove("hidden");
           contentArea.classList.remove("hidden");
           saveArea.classList.add("hidden");
-          if (mode === "student") {
+          if (cleanMode === "student") {
             filterWrap.classList.remove("hidden");
           } else {
             filterWrap.classList.add("hidden");
@@ -1196,10 +1279,18 @@
         selSeance.innerHTML = `<option value="ALL" ${currentSeanceId === "ALL" ? "selected" : ""}>Toutes les séances (évolution)</option>` +
           state.seances.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === currentSeanceId ? "selected" : ""}>${escapeHtml(s.title)} (${escapeHtml(s.date)})</option>`).join("");
 
-        if (state.bilanMode === "student") {
-          renderStudentBilan(currentClassId, currentStudentId, currentSeanceId, area);
+        renderMultiSessionCheckboxes();
+        const effectiveScope = getEffectiveSessionScope(currentSeanceId);
+
+        if (state.bilanMode === "session") {
+          renderSessionBilan(currentClassId, effectiveScope, area);
         } else {
-          renderSessionBilan(currentClassId, currentSeanceId, area);
+          renderStudentBilan(currentClassId, currentStudentId, effectiveScope, area);
+        }
+
+        const qrBox = document.getElementById("qrBilanBox");
+        if (qrBox && !qrBox.classList.contains("hidden")) {
+          renderQrPanelContent(true);
         }
       }
 
@@ -1235,6 +1326,140 @@
         return `${d.getUTCFullYear()}-S${String(weekNo).padStart(2, "0")}`;
       }
 
+      function renderStudentFicheSuivi(classeId, studentId, seanceFilterId, area) {
+        const classe = state.classes.find((c) => c.id === classeId);
+        const student = state.students.find((s) => s.id === studentId);
+        if (!student) {
+          area.innerHTML = `<div class="pop-card p-4 text-sm font-bold text-roche-600">Sélectionnez un élève pour afficher sa fiche de suivi.</div>`;
+          return;
+        }
+
+        const orderedSeances = [...state.seances]
+          .filter((s) => seanceFilterId === "ALL" || s.id === seanceFilterId)
+          .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+        const globalStats = computeStudentSuccessRate(student.id, seanceFilterId === "ALL" ? null : seanceFilterId);
+        const allStudentAscents = state.ascents.filter((a) => {
+          if (a.eleveId !== student.id) return false;
+          if (seanceFilterId && seanceFilterId !== "ALL" && a.seanceId !== seanceFilterId) return false;
+          return true;
+        });
+
+        const maxGradeIdx = allStudentAscents.reduce((bestIdx, a) => {
+          const idx = GRADES.indexOf(a.grade);
+          return idx > bestIdx ? idx : bestIdx;
+        }, -1);
+        const maxGradeLabel = maxGradeIdx >= 0 ? GRADES[maxGradeIdx] : "—";
+
+        const sessionCardsHtml = orderedSeances.length
+          ? orderedSeances
+              .map((se, index) => {
+                const seAsc = state.ascents.filter((a) => a.eleveId === student.id && a.seanceId === se.id);
+                const seStats = computeStudentSuccessRate(student.id, se.id);
+                const voiesChips = seAsc.length
+                  ? seAsc
+                      .map((a) => {
+                        const cMeta = getColorMeta(a.colorName);
+                        const hMeta = getHeightMeta(a.heightCode);
+                        return `<span class="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-lg bg-white border border-roche-900">
+                          <span>#${a.voieNum}</span>
+                          <span style="background:${cMeta.hex};color:${cMeta.text};" class="px-1.5 rounded">${escapeHtml(a.colorName)}</span>
+                          <span>${escapeHtml(a.grade)}</span>
+                          <span style="background:${hMeta.hex};color:${hMeta.text};" class="px-1.5 rounded">${escapeHtml(hMeta.code)}</span>
+                        </span>`;
+                      })
+                      .join("")
+                  : `<span class="text-[11px] font-semibold text-roche-400">Aucune voie enregistrée lors de cette séance.</span>`;
+
+                return `<div class="p-3 rounded-xl bg-roche-50 border-2 border-roche-900 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-black uppercase bg-roche-800 text-white px-2 py-0.5 rounded mr-1.5">Séance ${index + 1}</span>
+                      <span class="font-black text-xs sm:text-sm">${escapeHtml(se.title)}</span>
+                      <span class="text-xs font-bold text-roche-500 ml-1">(${escapeHtml(se.date)})</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-black">
+                      <span class="px-2 py-0.5 rounded bg-white border border-roche-900">${seStats.count} voie(s)</span>
+                      <span class="px-2 py-0.5 rounded bg-amber-100 border border-roche-900">${seStats.tops} TOP</span>
+                      <span class="px-2.5 py-0.5 rounded bg-emerald-300 border border-roche-900 text-roche-900">${seStats.rate}%</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">${voiesChips}</div>
+                </div>`;
+              })
+              .join("")
+          : `<div class="text-xs text-roche-500 font-semibold p-3 rounded-xl bg-roche-50 border border-dashed border-roche-300">Aucune séance disponible pour ce filtre.</div>`;
+
+        area.innerHTML = `<div class="pop-card p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b-2 border-roche-200">
+            <div class="flex items-center gap-3">
+              ${buildAvatarSvg(student.name, student.avatarColor, 50)}
+              <div>
+                <div class="text-[11px] font-black uppercase text-roche-500">🗂️ Fiche de suivi individuelle</div>
+                <div class="font-black text-lg">${escapeHtml(student.name)} <span class="text-xs bg-roche-200 px-2 py-0.5 rounded-full border border-roche-900">${escapeHtml(classe ? classe.name : "")}</span></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="px-2.5 py-1.5 rounded-xl bg-roche-100 border-2 border-roche-900">
+                <div class="font-black text-sm">${globalStats.count}</div>
+                <div class="text-[10px] font-bold text-roche-600">Voies</div>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-amber-100 border-2 border-roche-900">
+                <div class="font-black text-sm">${escapeHtml(maxGradeLabel)}</div>
+                <div class="text-[10px] font-bold text-roche-700">Cotation max</div>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-emerald-100 border-2 border-roche-900">
+                <div class="font-black text-sm text-emerald-800">${globalStats.rate}%</div>
+                <div class="text-[10px] font-bold text-roche-700">Réussite</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-black uppercase text-roche-700">📅 Suivi détaillé séance par séance</div>
+            ${sessionCardsHtml}
+          </div>
+        </div>`;
+      }
+
+      let selectedSessionIds = [];
+
+      function getEffectiveSessionScope(selectValue) {
+        if (Array.isArray(selectedSessionIds) && selectedSessionIds.length > 0) {
+          return selectedSessionIds;
+        }
+        return selectValue || "ALL";
+      }
+
+      function renderMultiSessionCheckboxes() {
+        const box = document.getElementById("multiSessionCheckboxes");
+        if (!box) return;
+        const ordered = [...state.seances].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        if (!ordered.length) {
+          box.innerHTML = `<span class="text-[11px] text-roche-500">Aucune séance.</span>`;
+          return;
+        }
+        box.innerHTML = ordered
+          .map((se, idx) => {
+            const checked = selectedSessionIds.includes(se.id);
+            return `<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-roche-900 text-xs font-black cursor-pointer ${checked ? "bg-amber-300 text-roche-900" : "bg-white text-roche-800"}">
+              <input type="checkbox" data-multi-seance-id="${escapeHtml(se.id)}" ${checked ? "checked" : ""} class="rounded" />
+              <span>S${idx + 1} (${escapeHtml(se.date || "")})</span>
+            </label>`;
+          })
+          .join("");
+      }
+
+      function matchesSessionScope(seanceId, scope) {
+        if (!scope || scope === "ALL") return true;
+        if (Array.isArray(scope)) {
+          if (!scope.length) return true;
+          return scope.includes(seanceId);
+        }
+        return seanceId === scope;
+      }
+
       function renderStudentBilan(classeId, studentId, seanceFilterId, area) {
         const classe = state.classes.find((c) => c.id === classeId);
         const student = state.students.find((s) => s.id === studentId);
@@ -1243,14 +1468,61 @@
           return;
         }
 
+        const orderedAllSeances = [...state.seances].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        const lastSeance = orderedAllSeances.length ? orderedAllSeances[orderedAllSeances.length - 1] : null;
+        const lastSeanceStats = lastSeance ? computeStudentSuccessRate(student.id, lastSeance.id) : { rate: 0, count: 0, tops: 0 };
+        const lastSeanceAscents = lastSeance
+          ? state.ascents.filter((a) => a.eleveId === student.id && a.seanceId === lastSeance.id)
+          : [];
+
         const ascents = state.ascents.filter((a) => {
           if (a.eleveId !== student.id) return false;
-          if (seanceFilterId && seanceFilterId !== "ALL" && a.seanceId !== seanceFilterId) return false;
+          if (!matchesSessionScope(a.seanceId, seanceFilterId)) return false;
           return true;
         });
 
-        const stats = computeStudentSuccessRate(student.id, seanceFilterId === "ALL" ? null : seanceFilterId);
+        const stats = computeStudentSuccessRate(student.id, seanceFilterId);
+        const topPerf = getToppedPerformance(student.id, seanceFilterId);
         const weekly = getWeeklyProgression(student.id);
+
+        const sessionsEvolutionHtml = orderedAllSeances.length
+          ? orderedAllSeances
+              .map((se, idx) => {
+                const seStats = computeStudentSuccessRate(student.id, se.id);
+                const seVoies = state.ascents.filter((a) => a.eleveId === student.id && a.seanceId === se.id);
+                const isLast = lastSeance && se.id === lastSeance.id;
+                const chips = seVoies.length
+                  ? seVoies
+                      .map((v) => {
+                        const cM = getColorMeta(v.colorName);
+                        const hM = getHeightMeta(v.heightCode);
+                        return `<span class="inline-flex items-center gap-1 text-[11px] font-black px-1.5 py-0.5 rounded bg-white border border-roche-900">
+                          <span>#${v.voieNum}</span>
+                          <span style="background:${cM.hex};color:${cM.text};" class="px-1 rounded">${escapeHtml(v.colorName)}</span>
+                          <span>${escapeHtml(v.grade)}</span>
+                          <span style="background:${hM.hex};color:${hM.text};" class="px-1 rounded">${escapeHtml(hM.code)}</span>
+                        </span>`;
+                      })
+                      .join("")
+                  : `<span class="text-[11px] text-roche-400">Aucune voie</span>`;
+
+                return `<div class="p-2.5 rounded-xl border-2 ${isLast ? "bg-amber-50 border-roche-900" : "bg-white border-roche-300"} space-y-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="font-black">
+                      <span>S${idx + 1} — ${escapeHtml(se.title)}</span>
+                      <span class="text-roche-500 font-bold">(${escapeHtml(se.date)})</span>
+                      ${isLast ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-300 border border-roche-900">DERNIÈRE SÉANCE</span>' : ""}
+                    </div>
+                    <div class="font-black flex items-center gap-2">
+                      <span>${seStats.count} voie(s)</span>
+                      <span class="text-emerald-700">${seStats.rate}%</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1">${chips}</div>
+                </div>`;
+              })
+              .join("")
+          : `<div class="text-xs text-roche-500">Aucune séance enregistrée.</div>`;
 
         const chartBars = weekly.length
           ? weekly
@@ -1295,18 +1567,55 @@
               ${buildAvatarSvg(student.name, student.avatarColor, 48)}
               <div>
                 <div class="font-black text-base">${escapeHtml(student.name)} <span class="text-xs bg-roche-200 px-2 py-0.5 rounded-full border border-roche-900">${escapeHtml(classe ? classe.name : "")}</span></div>
-                <div class="text-xs font-semibold text-roche-600">${stats.count} voie(s) • ${stats.tops} TOP validé(s)</div>
+                <div class="text-xs font-semibold text-roche-600">${stats.count} voie(s) • ${topPerf.topCount} TOP validé(s)</div>
               </div>
             </div>
-            <div class="px-3.5 py-2 rounded-xl bg-emerald-100 border-2 border-roche-900 text-right">
-              <div class="font-black text-xl text-emerald-800">${stats.rate}%</div>
-              <div class="text-[11px] font-bold text-roche-700">Taux de réussite</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="px-3 py-1.5 rounded-xl bg-amber-100 border-2 border-roche-900">
+                <div class="text-[10px] font-black uppercase text-roche-700">🏆 Meilleure voie topée</div>
+                <div class="font-black text-xs sm:text-sm text-roche-900">${escapeHtml(topPerf.bestRouteLabel)}</div>
+                <div class="text-[10px] font-bold text-emerald-800">Cotation max topée : ${escapeHtml(topPerf.maxTopGrade)}</div>
+              </div>
+              <div class="px-3.5 py-2 rounded-xl bg-emerald-100 border-2 border-roche-900 text-right">
+                <div class="font-black text-xl text-emerald-800">${stats.rate}%</div>
+                <div class="text-[11px] font-bold text-roche-700">Taux de réussite</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-amber-50 border-2 border-roche-900 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-black uppercase text-roche-900">🕒 Dernière séance : ${escapeHtml(lastSeance ? lastSeance.title : "—")}</span>
+              <span class="text-xs font-black text-emerald-800">${lastSeanceAscents.length} voie(s) • ${lastSeanceStats.rate}% réussite</span>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${
+                lastSeanceAscents.length
+                  ? lastSeanceAscents
+                      .map((v) => {
+                        const cM = getColorMeta(v.colorName);
+                        const hM = getHeightMeta(v.heightCode);
+                        return `<span class="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded bg-white border border-roche-900">
+                          <span>#${v.voieNum}</span>
+                          <span style="background:${cM.hex};color:${cM.text};" class="px-1 rounded">${escapeHtml(v.colorName)}</span>
+                          <span>${escapeHtml(v.grade)}</span>
+                          <span style="background:${hM.hex};color:${hM.text};" class="px-1 rounded">${escapeHtml(hM.code)}</span>
+                        </span>`;
+                      })
+                      .join("")
+                  : '<span class="text-[11px] text-roche-600 font-semibold">Aucune voie saisie sur la dernière séance.</span>'
+              }
             </div>
           </div>
 
           <div class="p-3 rounded-xl bg-roche-50 border-2 border-roche-900 space-y-2">
             <div class="text-xs font-black uppercase text-roche-700">📈 Évolution chaque semaine</div>
             <div class="flex items-end gap-2 overflow-x-auto pb-1">${chartBars}</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-roche-50 border-2 border-roche-900 space-y-2">
+            <div class="text-xs font-black uppercase text-roche-700">🗓️ Évolution sur l'ensemble des séances</div>
+            <div class="space-y-2">${sessionsEvolutionHtml}</div>
           </div>
 
           <div class="overflow-x-auto rounded-xl border-2 border-roche-900">
@@ -1326,48 +1635,81 @@
         </div>`;
       }
 
-      function renderSessionBilan(classeId, seanceFilterId, area) {
-        const classe = state.classes.find((c) => c.id === classeId);
-        const studentsInClass = state.students.filter((s) => s.classeId === classeId);
-        const targetSeanceId = seanceFilterId && seanceFilterId !== "ALL"
-          ? seanceFilterId
-          : (state.seances[0] ? state.seances[0].id : null);
-        const seance = state.seances.find((s) => s.id === targetSeanceId);
-
+      function buildSingleSessionCardHtml(classe, studentsInClass, seance, forcePageBreak = false) {
+        const targetSeanceId = seance ? seance.id : null;
         const sessionAscents = state.ascents.filter(
-          (a) => a.classeId === classeId && (!targetSeanceId || a.seanceId === targetSeanceId)
+          (a) => a.classeId === (classe ? classe.id : a.classeId) && (!targetSeanceId || a.seanceId === targetSeanceId)
         );
 
         const studentRows = studentsInClass
           .map((st) => {
             const stAsc = sessionAscents.filter((a) => a.eleveId === st.id);
             const stats = computeStudentSuccessRate(st.id, targetSeanceId);
+            const hasTop = stats.tops > 0;
+            const maxScore = stAsc.reduce((m, a) => Math.max(m, getHeightMeta(a.heightCode).score), -1);
+            const isLowHeight = stAsc.length > 0 && !hasTop && maxScore <= 0.35;
+
+            const statusBadge = hasTop
+              ? `<span class="inline-block ml-1.5 text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-400 text-roche-900 border border-roche-900">🏆 ${stats.tops} TOP</span>`
+              : isLowHeight
+                ? `<span class="inline-block ml-1.5 text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-roche-900">⬇️ Bas de mur</span>`
+                : `<span class="inline-block ml-1.5 text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-roche-900 border border-roche-900">↗ Progression</span>`;
+
             const badges = stAsc
               .map((a) => {
                 const cMeta = getColorMeta(a.colorName);
                 const hMeta = getHeightMeta(a.heightCode);
                 return `<span class="inline-flex items-center gap-1 text-[11px] font-black px-1.5 py-0.5 rounded bg-white border border-roche-900 mr-1 mb-1">
-                  <span>#${a.voieNum}</span>
-                  <span style="background:${cMeta.hex};color:${cMeta.text};" class="px-1 rounded">${escapeHtml(a.colorName)}</span>
-                  <span>${escapeHtml(a.grade)}</span>
-                  <span style="background:${hMeta.hex};color:${hMeta.text};" class="px-1 rounded">${escapeHtml(hMeta.code)}</span>
+                  <span>Voie #${a.voieNum}</span>
+                  <span style="background:${cMeta.hex};color:${cMeta.text};" class="px-1.5 rounded border border-roche-900">${escapeHtml(a.colorName)}</span>
+                  <span class="px-1 rounded bg-roche-100 border border-roche-900">${escapeHtml(a.grade)}</span>
+                  <span style="background:${hMeta.hex};color:${hMeta.text};" class="px-1.5 rounded border border-roche-900">${escapeHtml(hMeta.code)}</span>
                 </span>`;
               })
               .join("");
 
-            return `<tr class="border-b-2 border-roche-200 align-top">
-              <td class="p-2 text-xs font-black">${escapeHtml(st.name)}</td>
+            const rowTint = hasTop ? "bg-emerald-50" : isLowHeight ? "bg-rose-50" : "bg-white";
+
+            return `<tr class="border-b-2 border-roche-200 align-top ${rowTint}">
+              <td class="p-2 text-xs font-black">
+                <div>${escapeHtml(st.name)}</div>
+                <div class="mt-0.5">${statusBadge}</div>
+              </td>
               <td class="p-2 text-xs font-bold text-center">${stats.count}</td>
-              <td class="p-2 text-xs font-black text-center text-emerald-700">${stats.rate}%</td>
+              <td class="p-2 text-xs font-black text-center text-emerald-800">${stats.rate}%</td>
               <td class="p-2">${badges || '<span class="text-[11px] text-roche-400">Aucune voie</span>'}</td>
             </tr>`;
           })
           .join("");
 
-        area.innerHTML = `<div class="pop-card p-3.5 space-y-3">
+        const allRoutesSummary = sessionAscents.length
+          ? sessionAscents
+              .map((a) => {
+                const st = state.students.find((s) => s.id === a.eleveId);
+                const cM = getColorMeta(a.colorName);
+                const hM = getHeightMeta(a.heightCode);
+                return `<span class="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded bg-white border border-roche-900">
+                  <span class="text-roche-700">${escapeHtml(st ? st.name : "Élève")}</span>
+                  <span>• #${a.voieNum}</span>
+                  <span style="background:${cM.hex};color:${cM.text};" class="px-1 rounded">${escapeHtml(a.colorName)}</span>
+                  <span>${escapeHtml(a.grade)}</span>
+                  <span style="background:${hM.hex};color:${hM.text};" class="px-1 rounded">${escapeHtml(hM.code)}</span>
+                </span>`;
+              })
+              .join("")
+          : '<span class="text-xs text-roche-500 font-semibold">Aucune voie réalisée lors de cette séance.</span>';
+
+        const pbClass = forcePageBreak ? " session-bilan-page-break" : "";
+
+        return `<div class="pop-card p-3.5 space-y-3${pbClass}">
           <div>
-            <h3 class="font-black text-base">📅 Bilan Séance — ${escapeHtml(seance ? seance.title : "Séance")}</h3>
-            <p class="text-xs font-semibold text-roche-600">Classe : ${escapeHtml(classe ? classe.name : "")} • ${sessionAscents.length} voie(s) réalisée(s)</p>
+            <h3 class="font-black text-base">📅 Bilan Séance — ${escapeHtml(seance ? seance.title : "Séance")} <span class="text-xs font-bold text-roche-500">(${escapeHtml(seance ? seance.date : "")})</span></h3>
+            <p class="text-xs font-semibold text-roche-600">Classe : ${escapeHtml(classe ? classe.name : "")} • ${studentsInClass.length} élève(s) • ${sessionAscents.length} voie(s) réalisée(s)</p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-roche-50 border-2 border-roche-900 space-y-1.5">
+            <div class="text-xs font-black uppercase text-roche-700">🧗 Ensemble des voies réalisées par l'ensemble des élèves</div>
+            <div class="flex flex-wrap gap-1.5">${allRoutesSummary}</div>
           </div>
 
           <div class="overflow-x-auto rounded-xl border-2 border-roche-900">
@@ -1384,6 +1726,28 @@
             </table>
           </div>
         </div>`;
+      }
+
+      function renderSessionBilan(classeId, seanceFilterId, area) {
+        const classe = state.classes.find((c) => c.id === classeId);
+        const studentsInClass = state.students.filter((s) => s.classeId === classeId);
+
+        if (!seanceFilterId || seanceFilterId === "ALL" || Array.isArray(seanceFilterId)) {
+          const orderedSeances = [...state.seances]
+            .filter((s) => matchesSessionScope(s.id, seanceFilterId))
+            .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+          if (!orderedSeances.length) {
+            area.innerHTML = buildSingleSessionCardHtml(classe, studentsInClass, null, false);
+            return;
+          }
+          area.innerHTML = orderedSeances
+            .map((se, idx) => buildSingleSessionCardHtml(classe, studentsInClass, se, idx < orderedSeances.length - 1))
+            .join("");
+          return;
+        }
+
+        const seance = state.seances.find((s) => s.id === seanceFilterId) || state.seances[0] || null;
+        area.innerHTML = buildSingleSessionCardHtml(classe, studentsInClass, seance, false);
       }
 
       function generateQrMatrix(text) {
@@ -1462,202 +1826,761 @@
         </svg>`;
       }
 
+      let qrScopeMode = "all_students_by_session";
+
+      function buildAllStudentsBySessionDocument(classeId, seanceFilterId = "ALL") {
+        const classe = state.classes.find((c) => c.id === classeId) || state.classes[0];
+        const studentsInClass = state.students.filter((s) => s.classeId === (classe ? classe.id : classeId));
+        const orderedSeances = [...state.seances]
+          .filter((s) => seanceFilterId === "ALL" || s.id === seanceFilterId)
+          .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+        const studentsDoc = studentsInClass.map((st) => {
+          const globalStats = computeStudentSuccessRate(st.id, seanceFilterId === "ALL" ? null : seanceFilterId);
+          const bySession = orderedSeances.map((se) => {
+            const seStats = computeStudentSuccessRate(st.id, se.id);
+            const seAsc = state.ascents.filter((a) => a.eleveId === st.id && a.seanceId === se.id);
+            return {
+              seanceId: se.id,
+              seanceTitle: se.title,
+              seanceDate: se.date,
+              count: seStats.count,
+              rate: seStats.rate,
+              tops: seStats.tops,
+              voies: seAsc.map((a) => `#${a.voieNum} ${a.colorName} ${a.grade} (${a.heightCode})`),
+            };
+          });
+
+          return {
+            eleveId: st.id,
+            eleveName: st.name,
+            globalCount: globalStats.count,
+            globalRate: globalStats.rate,
+            globalTops: globalStats.tops,
+            seances: bySession,
+          };
+        });
+
+        return {
+          app: "Suivi de grimpe",
+          docType: "all_students_individual_by_session",
+          classe: classe ? classe.name : "",
+          seanceScope: seanceFilterId,
+          generatedAt: new Date().toISOString().slice(0, 10),
+          students: studentsDoc,
+        };
+      }
+
+      function renderQrPanelContent(forceOpen = false) {
+        const box = document.getElementById("qrBilanBox");
+        if (!forceOpen && box.classList.contains("hidden")) return;
+
+        const titleEl = document.getElementById("qrBilanTitle");
+        const cardsGrid = document.getElementById("qrCardsGrid");
+        const summaryEl = document.getElementById("qrSummaryText");
+        const docPreviewEl = document.getElementById("qrDocumentPreview");
+
+        const classeId = document.getElementById("bilanClasseSelect").value;
+        const studentId = document.getElementById("bilanEleveSelect").value;
+        const seanceFilterId = document.getElementById("bilanSeanceSelect").value;
+        const effectiveScope = getEffectiveSessionScope(seanceFilterId);
+        const classe = state.classes.find((c) => c.id === classeId) || state.classes[0];
+        const studentsInClass = state.students.filter((s) => s.classeId === (classe ? classe.id : classeId));
+        const activeStudent = studentsInClass.find((s) => s.id === studentId) || studentsInClass[0] || null;
+
+        const scopedSeances = [...state.seances]
+          .filter((s) => matchesSessionScope(s.id, effectiveScope))
+          .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+        const scopeLabel = Array.isArray(effectiveScope) && effectiveScope.length > 0
+          ? `${effectiveScope.length} séance(s) sélectionnée(s)`
+          : (seanceFilterId === "ALL" ? "Toutes les séances" : (scopedSeances[0] ? scopedSeances[0].title : "Séance"));
+
+        const seanceIdsList = scopedSeances.map((s) => s.id);
+
+        let singleCard = null;
+        if (state.bilanMode === "session") {
+          const sessionAllPerf = studentsInClass.map((st) => {
+            const p = getToppedPerformance(st.id, effectiveScope);
+            const sc = state.ascents.filter((a) => a.eleveId === st.id && matchesSessionScope(a.seanceId, effectiveScope));
+            return {
+              eleve: st.name,
+              voies: sc.length,
+              maxTope: p.maxTopGrade,
+              meilleureTop: p.bestRouteLabel,
+            };
+          });
+          const qrSessionPayload = JSON.stringify({
+            onglet: "par_seance",
+            classe: classe ? classe.name : "",
+            seancesIds: seanceIdsList,
+            seances: scopeLabel,
+            eleves: sessionAllPerf,
+          });
+          singleCard = {
+            badge: "PAR SÉANCE",
+            title: `📅 ${scopeLabel}`,
+            sub: `${studentsInClass.length} élève(s) • Adapté aux ${scopedSeances.length} séance(s) choisie(s)`,
+            payload: qrSessionPayload,
+          };
+          if (titleEl) titleEl.textContent = `🔳 QR Code — Par Séance (${scopeLabel})`;
+          if (summaryEl) summaryEl.textContent = `Classe ${classe ? classe.name : ""} • QR code unique adapté aux ${scopedSeances.length} séance(s) choisie(s).`;
+        } else {
+          const stTopPerf = activeStudent ? getToppedPerformance(activeStudent.id, effectiveScope) : { topCount: 0, maxTopGrade: "—", bestRouteLabel: "—" };
+          const stStats = activeStudent ? computeStudentSuccessRate(activeStudent.id, effectiveScope) : { rate: 0, count: 0 };
+          const stAscentsScoped = activeStudent
+            ? state.ascents.filter((a) => a.eleveId === activeStudent.id && matchesSessionScope(a.seanceId, effectiveScope))
+            : [];
+          const qrStudentPayload = JSON.stringify({
+            onglet: "par_eleve",
+            classe: classe ? classe.name : "",
+            eleve: activeStudent ? activeStudent.name : "",
+            seancesIds: seanceIdsList,
+            seances: scopeLabel,
+            taux: stStats.rate,
+            voies: stAscentsScoped.length,
+            meilleureVoieTopee: stTopPerf.bestRouteLabel,
+            niveauMaxTope: stTopPerf.maxTopGrade,
+          });
+          singleCard = {
+            badge: "PAR ÉLÈVE",
+            title: `👤 ${activeStudent ? activeStudent.name : "Élève"} • ${scopeLabel}`,
+            sub: `Meilleure TOP : ${stTopPerf.bestRouteLabel} • Max topé : ${stTopPerf.maxTopGrade}`,
+            payload: qrStudentPayload,
+          };
+          if (titleEl) titleEl.textContent = `🔳 QR Code — Par Élève (${activeStudent ? activeStudent.name : "Élève"})`;
+          if (summaryEl) summaryEl.textContent = `Élève ${activeStudent ? activeStudent.name : ""} • ${scopeLabel} • QR code unique adapté à l'élève et aux séances choisies.`;
+        }
+
+        const allStudentsSameDocPayload = JSON.stringify({
+          mode: "bilan_individuel_tous_eleves_meme_document",
+          classe: classe ? classe.name : "",
+          seancesIds: seanceIdsList,
+          seances: scopeLabel,
+          eleves: studentsInClass.map((st) => {
+            const p = getToppedPerformance(st.id, effectiveScope);
+            const sc = computeStudentSuccessRate(st.id, effectiveScope);
+            return {
+              eleve: st.name,
+              voies: sc.count,
+              taux: sc.rate,
+              maxTope: p.maxTopGrade,
+              meilleureTop: p.bestRouteLabel,
+            };
+          }),
+        });
+
+        const allStudentsCard = {
+          badge: "BILAN INDIVIDUEL • TOUS ÉLÈVES",
+          title: `👥 Tous les élèves (Même document) • ${scopeLabel}`,
+          sub: `${studentsInClass.length} élève(s) • Adapté aux ${scopedSeances.length} séance(s) choisie(s)`,
+          payload: allStudentsSameDocPayload,
+        };
+
+        if (titleEl) {
+          titleEl.textContent = `🔳 QR Codes — ${state.bilanMode === "session" ? "Par Séance" : "Par Élève"} & Bilan Individuel Tous Élèves`;
+        }
+        if (summaryEl) {
+          summaryEl.textContent = `Classe ${classe ? classe.name : ""} • ${scopeLabel} • 1 QR code pour l'onglet actif et 1 QR code pour le bilan individuel de tous les élèves sur le même document.`;
+        }
+
+        if (cardsGrid && singleCard) {
+          cardsGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3";
+          cardsGrid.innerHTML = [singleCard, allStudentsCard]
+            .map((c) => {
+              const px = c.payload.length > 260 ? 204 : 180;
+              return `<div class="p-3.5 rounded-xl bg-white border-2 border-roche-900 flex flex-col items-center text-center gap-2">
+                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-200 border border-roche-900">${escapeHtml(c.badge)}</span>
+                <div class="font-black text-xs text-roche-900">${escapeHtml(c.title)}</div>
+                <div class="p-2 rounded-lg bg-white border border-roche-300">${buildQrSvgString(c.payload, px)}</div>
+                <div class="text-[11px] font-semibold text-roche-700">${escapeHtml(c.sub)}</div>
+              </div>`;
+            })
+            .join("");
+        }
+
+        if (docPreviewEl) {
+          if (!studentsInClass.length) {
+            docPreviewEl.innerHTML = `<div class="text-roche-500 font-semibold">Aucun élève dans cette classe.</div>`;
+          } else {
+            docPreviewEl.innerHTML = studentsInClass
+              .map((st) => {
+                const perf = getToppedPerformance(st.id, effectiveScope);
+                const sc = computeStudentSuccessRate(st.id, effectiveScope);
+                const seLines = scopedSeances
+                  .map((sec) => {
+                    const seAsc = state.ascents.filter((a) => a.eleveId === st.id && a.seanceId === sec.id);
+                    const sePerf = getToppedPerformance(st.id, sec.id);
+                    const voiesTxt = seAsc.length ? ` — ${seAsc.map((a) => `#${a.voieNum} ${a.colorName} ${a.grade} (${a.heightCode})`).join(", ")}` : "";
+                    return `<div class="pl-2 border-l-2 border-roche-300 text-roche-700">
+                      <span class="font-bold text-roche-900">${escapeHtml(sec.title)}</span> (${escapeHtml(sec.date)}) :
+                      <span class="font-black text-emerald-700">${seAsc.length} voie(s)</span> • Max topé : <span class="font-black">${escapeHtml(sePerf.maxTopGrade)}</span>${escapeHtml(voiesTxt)}
+                    </div>`;
+                  })
+                  .join("");
+
+                return `<div class="p-2 rounded-lg bg-roche-50 border border-roche-300 space-y-1">
+                  <div class="flex flex-wrap items-center justify-between gap-1 font-black text-xs text-roche-900">
+                    <span>👤 ${escapeHtml(st.name)}</span>
+                    <span class="text-emerald-800">Max topé : ${escapeHtml(perf.maxTopGrade)} (${escapeHtml(perf.bestRouteLabel)}) • ${sc.rate}%</span>
+                  </div>
+                  ${seLines || '<div class="text-roche-400">Aucune séance</div>'}
+                </div>`;
+              })
+              .join("");
+          }
+        }
+
+        box.classList.remove("hidden");
+      }
+
       function toggleQrPanel() {
         const box = document.getElementById("qrBilanBox");
-        const titleEl = document.getElementById("qrBilanTitle");
-        const svgBox = document.getElementById("qrSvgContainer");
-        const summaryEl = document.getElementById("qrSummaryText");
-
         if (!box.classList.contains("hidden")) {
           box.classList.add("hidden");
           return;
         }
+        renderQrPanelContent(true);
+      }
 
+      function exportFullClassBySessionPdf() {
         const classeId = document.getElementById("bilanClasseSelect").value;
-        const seanceFilterId = document.getElementById("bilanSeanceSelect").value;
-        const classe = state.classes.find((c) => c.id === classeId);
+        const rawSeanceFilter = document.getElementById("bilanSeanceSelect").value;
+        const effectiveScope = getEffectiveSessionScope(rawSeanceFilter);
+        const classe = state.classes.find((c) => c.id === classeId) || state.classes[0];
+        const studentsInClass = state.students.filter((s) => s.classeId === (classe ? classe.id : classeId));
+        const isoDate = new Date().toISOString().slice(0, 10);
 
-        let payload = "";
-        let summary = "";
+        const matchingSeances = [...state.seances]
+          .filter((s) => matchesSessionScope(s.id, effectiveScope))
+          .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        const sessionDatesList = matchingSeances.map((s) => s.date).filter(Boolean);
+        const sessionDateLabel = sessionDatesList.length
+          ? (sessionDatesList.length === 1 ? sessionDatesList[0] : `${sessionDatesList[0]} -> ${sessionDatesList[sessionDatesList.length - 1]}`)
+          : "Dates seances";
 
-        if (state.bilanMode === "student") {
-          const studentId = document.getElementById("bilanEleveSelect").value;
-          const student = state.students.find((s) => s.id === studentId);
-          const stats = student ? computeStudentSuccessRate(student.id, seanceFilterId === "ALL" ? null : seanceFilterId) : { rate: 0, count: 0 };
-          titleEl.textContent = `🔳 QR Code Bilan Élève — ${student ? student.name : ""}`;
-          payload = JSON.stringify({
-            app: "Suivi de grimpe",
-            type: "student",
-            classe: classe ? classe.name : "",
-            eleve: student ? student.name : "",
-            voies: stats.count,
-            reussitePct: stats.rate,
-          });
-          summary = `${student ? student.name : "Élève"} (${classe ? classe.name : ""}) • ${stats.count} voie(s) • Réussite : ${stats.rate}%`;
-        } else {
-          const sessionAscents = state.ascents.filter(
-            (a) => a.classeId === classeId && (seanceFilterId === "ALL" || a.seanceId === seanceFilterId)
+        const studentPages = studentsInClass.map((st) => {
+          const stAscents = state.ascents.filter(
+            (a) => a.eleveId === st.id && matchesSessionScope(a.seanceId, effectiveScope)
           );
-          titleEl.textContent = `🔳 QR Code Bilan Classe — ${classe ? classe.name : ""}`;
-          payload = JSON.stringify({
-            app: "Suivi de grimpe",
-            type: "class",
-            classe: classe ? classe.name : "",
-            seance: seanceFilterId,
-            totalVoies: sessionAscents.length,
-          });
-          summary = `Classe ${classe ? classe.name : ""} • ${sessionAscents.length} voie(s) enregistrée(s)`;
+          const stats = computeStudentSuccessRate(st.id, effectiveScope);
+          const topPerf = getToppedPerformance(st.id, effectiveScope);
+          const hasTop = topPerf.topCount > 0;
+          const rows = [];
+
+          if (!stAscents.length) {
+            rows.push([
+              "-",
+              "Aucune voie realisee",
+              "-",
+              "-",
+              { text: "Aucune voie", bgRgb: [0.973, 0.980, 0.988], fgRgb: [0.392, 0.455, 0.545] }
+            ]);
+          } else {
+            stAscents.forEach((a) => {
+              const seObj = state.seances.find((s) => s.id === a.seanceId);
+              const hMeta = getHeightMeta(a.heightCode);
+              const isTop = a.heightCode === "TOP";
+              rows.push([
+                seObj ? seObj.date : "-",
+                seObj ? seObj.title : "Seance",
+                `#${a.voieNum}`,
+                `${a.colorName} / ${a.grade}`,
+                {
+                  text: isTop ? `${hMeta.code} (TOP)` : hMeta.code,
+                  bgRgb: hexToRgb01(hMeta.hex),
+                  fgRgb: hMeta.text === "#ffffff" ? [1, 1, 1] : [0.059, 0.090, 0.165],
+                }
+              ]);
+            });
+          }
+
+          return {
+            sessionDateLabel,
+            titleLine: `Bilan Individuel : ${st.name} (${classe ? classe.name : ""}) - Max tope : ${topPerf.maxTopGrade}`,
+            subtitleLine: `${stAscents.length} voie(s) - ${topPerf.topCount} TOP - Meilleure TOP : ${topPerf.bestRouteLabel}`,
+            rightBadge: `Max TOP : ${topPerf.maxTopGrade}`,
+            badgeFill: hasTop ? [0.863, 0.988, 0.906] : [1.0, 0.894, 0.902],
+            badgeTextRgb: hasTop ? [0.078, 0.404, 0.212] : [0.619, 0.071, 0.149],
+            weekly: getWeeklyProgression(st.id),
+            columns: [
+              { label: "Date seance", widthRatio: 0.16 },
+              { label: "Seance", widthRatio: 0.25 },
+              { label: "Voie", widthRatio: 0.10 },
+              { label: "Couleur / Cotation", widthRatio: 0.24 },
+              { label: "Hauteur atteinte", widthRatio: 0.25 },
+            ],
+            rows,
+          };
+        });
+
+        const docData = { students: studentsInClass };
+
+        const pdfMeta = {
+          sessionDateLabel,
+          titleLine: `Bilans Individuels par Eleve : ${classe ? classe.name : ""}`,
+          subtitleLine: `1 page par eleve (${docData.students.length} eleve(s)) - Dates seances : ${sessionDateLabel}`,
+          rightBadge: `${docData.students.length} page(s)`,
+          studentPages: studentPages.length ? studentPages : null,
+          columns: [
+            { label: "Date seance", widthRatio: 0.2 },
+            { label: "Eleve", widthRatio: 0.3 },
+            { label: "Voies", widthRatio: 0.2 },
+            { label: "Reussite", widthRatio: 0.3 },
+          ],
+          rows: [["-", "Aucun eleve", "0", "0%"]],
+        };
+
+        const clsSlug = (classe ? classe.name : "classe").toLowerCase().replace(/[^a-z0-9]+/gi, "_");
+        const fileSlug = `bilans_individuels_1page_par_eleve_${clsSlug}_${isoDate}`;
+        const pdfBytes = buildPdfBytesFromBilanData(pdfMeta);
+        downloadPdfBlob(pdfBytes, `${fileSlug}.pdf`);
+        addLog(`Export PDF bilans individuels (1 page/eleve, dates seances) : ${fileSlug}.pdf`);
+        saveState();
+        showToast(`PDF bilans individuels exporté (1 page par élève, dates de séance affichées).`, "success");
+      }
+
+      function sanitizePdfText(str) {
+        const map = {
+          "é": "e", "è": "e", "ê": "e", "ë": "e",
+          "à": "a", "â": "a", "ä": "a",
+          "î": "i", "ï": "i",
+          "ô": "o", "ö": "o",
+          "ù": "u", "û": "u", "ü": "u",
+          "ç": "c", "ñ": "n",
+          "É": "E", "È": "E", "Ê": "E", "Ë": "E",
+          "À": "A", "Â": "A", "Ä": "A",
+          "Î": "I", "Ï": "I",
+          "Ô": "O", "Ö": "O",
+          "Ù": "U", "Û": "U", "Ü": "U",
+          "Ç": "C", "Ñ": "N",
+          "•": "-", "→": "->", "—": "-", "–": "-",
+          "“": '"', "”": '"', "’": "'"
+        };
+        return String(str || "")
+          .split("")
+          .map((ch) => (map[ch] !== undefined ? map[ch] : ch))
+          .join("")
+          .replace(/[^\x20-\x7E]/g, " ")
+          .replace(/\\/g, "\\\\")
+          .replace(/\(/g, "\\(")
+          .replace(/\)/g, "\\)");
+      }
+
+      function hexToRgb01(hex) {
+        const clean = String(hex || "#e2e8f0").replace("#", "");
+        const full = clean.length === 3
+          ? clean.split("").map((c) => c + c).join("")
+          : clean.padEnd(6, "0").slice(0, 6);
+        const r = parseInt(full.slice(0, 2), 16) / 255;
+        const g = parseInt(full.slice(2, 4), 16) / 255;
+        const b = parseInt(full.slice(4, 6), 16) / 255;
+        return [
+          Number.isFinite(r) ? r.toFixed(3) : "0.886",
+          Number.isFinite(g) ? g.toFixed(3) : "0.910",
+          Number.isFinite(b) ? b.toFixed(3) : "0.941"
+        ];
+      }
+
+      function buildPdfBytesFromBilanData(meta) {
+        // A4 portrait in points: 595.28 x 841.89
+        const pageW = 595.28;
+        const pageH = 841.89;
+        const marginX = 36;
+        const topY = pageH - 42;
+        const bottomY = 44;
+
+        const pages = [];
+        let curOps = [];
+        let y = topY;
+
+        function startNewPage(customHeaderDate = null) {
+          if (curOps.length) pages.push(curOps.join("\n"));
+          curOps = [];
+          y = topY;
+          const hdrDate = customHeaderDate || meta.sessionDateLabel || meta.dateStr || "";
+          // Top banner on each page showing session date (not export date)
+          curOps.push("0.118 0.161 0.231 rg");
+          curOps.push(`${marginX} ${y - 24} ${pageW - marginX * 2} 28 re f`);
+          curOps.push("1 1 1 rg");
+          curOps.push(`BT /F2 12.5 Tf ${marginX + 10} ${y - 14} Td (${sanitizePdfText("SUIVI DE GRIMPE - BILAN EPS")}) Tj ET`);
+          curOps.push(`BT /F1 8.5 Tf ${pageW - marginX - 185} ${y - 13} Td (${sanitizePdfText("Seance(s) : " + hdrDate)}) Tj ET`);
+          y -= 42;
         }
 
-        const qrPx = payload.length > 140 ? 210 : 176;
-        svgBox.innerHTML = buildQrSvgString(payload, qrPx);
-        summaryEl.textContent = summary;
-        box.classList.remove("hidden");
+        function ensureSpace(neededPt) {
+          if (y - neededPt < bottomY) {
+            startNewPage();
+          }
+        }
+
+        function drawText(text, x, yPos, font = "F1", size = 10, rgb = [0.059, 0.090, 0.165]) {
+          curOps.push(`${rgb[0]} ${rgb[1]} ${rgb[2]} rg`);
+          curOps.push(`BT /${font} ${size} Tf ${x.toFixed(2)} ${yPos.toFixed(2)} Td (${sanitizePdfText(text)}) Tj ET`);
+        }
+
+        function drawRect(x, yBottom, w, h, fillRgb, strokeRgb = [0.059, 0.090, 0.165], lineW = 1) {
+          curOps.push(`${fillRgb[0]} ${fillRgb[1]} ${fillRgb[2]} rg`);
+          curOps.push(`${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG`);
+          curOps.push(`${lineW} w`);
+          curOps.push(`${x.toFixed(2)} ${yBottom.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re B`);
+        }
+
+        function drawHeightScale() {
+          ensureSpace(34);
+          drawText("Echelle des hauteurs (Sol = Rouge -> TOP = Vert) :", marginX, y - 8, "F2", 8.5, [0.200, 0.255, 0.333]);
+          let lx = marginX;
+          const ly = y - 26;
+          const boxW = 46;
+          const gapX = 5;
+          HEIGHTS.forEach((h) => {
+            const bg = hexToRgb01(h.hex);
+            const fg = h.text === "#ffffff" ? [1, 1, 1] : [0.059, 0.090, 0.165];
+            drawRect(lx, ly, boxW, 14, bg, [0.059, 0.090, 0.165], 0.8);
+            drawText(h.code, lx + 8, ly + 4, "F2", 7.5, fg);
+            lx += boxW + gapX;
+          });
+          y -= 38;
+        }
+
+        function drawSectionCard(titleLine, subtitleLine, rightBadge, badgeFill = [0.863, 0.988, 0.906], badgeTextRgb = [0.078, 0.404, 0.212]) {
+          const cardH = 44;
+          ensureSpace(cardH + 12);
+          drawRect(marginX, y - cardH, pageW - marginX * 2, cardH, [0.973, 0.980, 0.988], [0.059, 0.090, 0.165], 1.2);
+          drawText(titleLine, marginX + 10, y - 16, "F2", 11);
+          drawText(subtitleLine, marginX + 10, y - 31, "F1", 8.8, [0.200, 0.255, 0.333]);
+          if (rightBadge) {
+            drawRect(pageW - marginX - 126, y - 36, 116, 28, badgeFill, [0.059, 0.090, 0.165], 1);
+            drawText(rightBadge, pageW - marginX - 118, y - 25, "F2", 9.5, badgeTextRgb);
+          }
+          y -= cardH + 10;
+        }
+
+        function drawWeeklyBars(weeklyArr) {
+          if (!weeklyArr || !weeklyArr.length) return;
+          const chartH = 84;
+          ensureSpace(chartH + 12);
+          drawRect(marginX, y - chartH, pageW - marginX * 2, chartH, [0.973, 0.980, 0.988], [0.059, 0.090, 0.165], 1);
+          drawText("Evolution semaine par semaine (taux de reussite)", marginX + 10, y - 13, "F2", 8.8);
+
+          const maxBars = Math.min(weeklyArr.length, 10);
+          const availW = pageW - marginX * 2 - 20;
+          const stepW = availW / maxBars;
+          const barW = Math.min(34, Math.max(16, stepW * 0.55));
+          const baseLineY = y - chartH + 20;
+          const maxBarH = 38;
+
+          for (let i = 0; i < maxBars; i++) {
+            const item = weeklyArr[i];
+            const bx = marginX + 10 + i * stepW + (stepW - barW) / 2;
+            const bh = Math.max(3, Math.round((item.rate / 100) * maxBarH));
+            drawRect(bx, baseLineY, barW, maxBarH, [0.886, 0.910, 0.941], [0.580, 0.639, 0.722], 0.6);
+            drawRect(bx, baseLineY, barW, bh, [0.086, 0.639, 0.290], [0.059, 0.090, 0.165], 0.8);
+            drawText(`${item.rate}%`, bx + 1, baseLineY + maxBarH + 3, "F2", 7.5);
+            drawText(item.label, bx - 2, baseLineY - 10, "F1", 7, [0.200, 0.255, 0.333]);
+          }
+          y -= chartH + 10;
+        }
+
+        function drawDataTable(columns, rows, rowHeightColIndex = null) {
+          const tableW = pageW - marginX * 2;
+          const colWidths = columns.map((c) => c.widthRatio * tableW);
+          const rowH = 21;
+
+          function drawTableHeader() {
+            ensureSpace(rowH + 6);
+            let cx = marginX;
+            columns.forEach((col, idx) => {
+              const w = colWidths[idx];
+              drawRect(cx, y - rowH, w, rowH, [0.118, 0.161, 0.231], [0.059, 0.090, 0.165], 1);
+              drawText(col.label, cx + 5, y - 13, "F2", 8.2, [1, 1, 1]);
+              cx += w;
+            });
+            y -= rowH;
+          }
+
+          drawTableHeader();
+
+          rows.forEach((cells, rIdx) => {
+            if (y - rowH < bottomY) {
+              startNewPage();
+              drawTableHeader();
+            }
+            let cx = marginX;
+            const rowBg = rIdx % 2 === 0 ? [1, 1, 1] : [0.973, 0.980, 0.988];
+            cells.forEach((cellItem, cIdx) => {
+              const w = colWidths[cIdx];
+              const isObj = cellItem && typeof cellItem === "object";
+              const cellText = isObj ? cellItem.text : String(cellItem || "");
+              const cellBg = isObj && cellItem.bgRgb ? cellItem.bgRgb : rowBg;
+              const cellFg = isObj && cellItem.fgRgb ? cellItem.fgRgb : [0.059, 0.090, 0.165];
+              drawRect(cx, y - rowH, w, rowH, cellBg, [0.200, 0.255, 0.333], 0.7);
+              const clipped = cellText.slice(0, Math.max(6, Math.floor((w - 10) / 5.1)));
+              drawText(clipped, cx + 5, y - 13, cIdx === 1 || cIdx === 2 || isObj ? "F2" : "F1", 8.2, cellFg);
+              cx += w;
+            });
+            y -= rowH;
+          });
+          y -= 8;
+        }
+
+        if (Array.isArray(meta.studentPages) && meta.studentPages.length) {
+          meta.studentPages.forEach((sp, sIdx) => {
+            if (sIdx > 0 || curOps.length) {
+              startNewPage(sp.sessionDateLabel || meta.sessionDateLabel);
+            }
+            drawSectionCard(sp.titleLine, sp.subtitleLine, sp.rightBadge, sp.badgeFill, sp.badgeTextRgb);
+            drawHeightScale();
+            if (sp.weekly && sp.weekly.length) drawWeeklyBars(sp.weekly);
+            drawDataTable(sp.columns, sp.rows, sp.heightColIndex);
+          });
+        } else {
+          startNewPage(meta.sessionDateLabel);
+          drawSectionCard(meta.titleLine, meta.subtitleLine, meta.rightBadge);
+          drawHeightScale();
+          if (meta.weekly && meta.weekly.length) drawWeeklyBars(meta.weekly);
+          drawDataTable(meta.columns, meta.rows, meta.heightColIndex);
+        }
+
+        if (curOps.length) pages.push(curOps.join("\n"));
+
+        // Assemble standard PDF 1.4 object structure
+        const objects = [];
+        // 1: Catalog
+        objects.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj");
+
+        const pageObjStart = 5;
+        const pageObjNums = pages.map((_, idx) => pageObjStart + idx * 2);
+
+        // 2: Pages
+        objects.push(`2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join(" ")}] /Count ${pages.length} >>\nendobj`);
+
+        // 3: Helvetica
+        objects.push("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj");
+
+        // 4: Helvetica-Bold
+        objects.push("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj");
+
+        pages.forEach((streamContent, idx) => {
+          const pNum = pageObjStart + idx * 2;
+          const cNum = pNum + 1;
+          const byteLen = new TextEncoder().encode(streamContent).length;
+          objects.push(
+            `${pNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cNum} 0 R >>\nendobj`
+          );
+          objects.push(
+            `${cNum} 0 obj\n<< /Length ${byteLen} >>\nstream\n${streamContent}\nendstream\nendobj`
+          );
+        });
+
+        let pdfStr = "%PDF-1.4\n";
+        const offsets = [0];
+        const enc = new TextEncoder();
+
+        objects.forEach((obj) => {
+          offsets.push(enc.encode(pdfStr).length);
+          pdfStr += obj + "\n";
+        });
+
+        const xrefStart = enc.encode(pdfStr).length;
+        pdfStr += `xref\n0 ${objects.length + 1}\n`;
+        pdfStr += "0000000000 65535 f \n";
+        for (let i = 1; i <= objects.length; i++) {
+          pdfStr += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+        }
+        pdfStr += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+        return enc.encode(pdfStr);
+      }
+
+      function downloadPdfBlob(pdfBytes, filename) {
+        const blob = new Blob([pdfBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
 
       function prepareAndPrintPdf() {
-        const printArea = document.getElementById("printReportArea");
         const classeId = document.getElementById("bilanClasseSelect").value;
         const seanceFilterId = document.getElementById("bilanSeanceSelect").value;
+        const effectiveScope = getEffectiveSessionScope(seanceFilterId);
         const classe = state.classes.find((c) => c.id === classeId);
-        const seanceObj = state.seances.find((s) => s.id === seanceFilterId);
-        const seanceLabel = seanceFilterId === "ALL" ? "Toutes les séances" : (seanceObj ? `${seanceObj.title} (${seanceObj.date})` : "Séance");
+        const scopedSeances = [...state.seances]
+          .filter((s) => matchesSessionScope(s.id, effectiveScope))
+          .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        const singleScopedSeance = scopedSeances.length === 1 ? scopedSeances[0] : null;
+        const seanceLabel = singleScopedSeance
+          ? `${singleScopedSeance.title} (${singleScopedSeance.date})`
+          : (Array.isArray(effectiveScope) && effectiveScope.length > 0
+              ? `${effectiveScope.length} seance(s) selectionnee(s)`
+              : "Toutes les seances");
+        const relevantDates = scopedSeances.map((s) => s.date).filter(Boolean);
+        const sessionDateLabel = singleScopedSeance
+          ? singleScopedSeance.date
+          : (relevantDates.length
+              ? (relevantDates.length === 1 ? relevantDates[0] : `${relevantDates[0]} -> ${relevantDates[relevantDates.length - 1]}`)
+              : "Dates seances");
+        const isoDate = new Date().toISOString().slice(0, 10);
 
-        const heightScaleLegend = HEIGHTS.map(
-          (h) => `<span style="background:${h.hex};color:${h.text};border:1.5px solid #0f172a;padding:2px 6px;border-radius:5px;font-size:11px;font-weight:800;">${escapeHtml(h.code)}</span>`
-        ).join(" ");
+        let pdfMeta = null;
+        let fileSlug = "bilan_escalade";
 
-        let bodyHtml = "";
-
-        if (state.bilanMode === "student") {
+        if (state.bilanMode === "fiche" || state.bilanMode === "student") {
           const studentId = document.getElementById("bilanEleveSelect").value;
           const student = state.students.find((s) => s.id === studentId);
-          const stats = student ? computeStudentSuccessRate(student.id, seanceFilterId === "ALL" ? null : seanceFilterId) : { rate: 0, count: 0, tops: 0 };
-          const ascents = student
-            ? state.ascents.filter((a) => a.eleveId === student.id && (seanceFilterId === "ALL" || a.seanceId === seanceFilterId))
-            : [];
-          const weekly = student ? getWeeklyProgression(student.id) : [];
+          if (!student) {
+            showToast("Sélectionnez un élève pour exporter sa fiche ou son bilan en PDF.", "error");
+            return;
+          }
+          const effectiveSessionDateLabel = sessionDateLabel;
+          const stats = computeStudentSuccessRate(student.id, effectiveScope);
+          const topPerf = getToppedPerformance(student.id, effectiveScope);
+          const ascents = state.ascents.filter(
+            (a) => a.eleveId === student.id && matchesSessionScope(a.seanceId, effectiveScope)
+          );
+          const weekly = getWeeklyProgression(student.id);
+          const isFiche = state.bilanMode === "fiche";
 
-          const chartSvg = weekly.length
-            ? `<svg width="100%" height="120" viewBox="0 0 ${Math.max(260, weekly.length * 70)} 120" xmlns="http://www.w3.org/2000/svg">
-                ${weekly
-                  .map((w, idx) => {
-                    const x = 16 + idx * 66;
-                    const barH = Math.round((w.rate / 100) * 70);
-                    const y = 86 - barH;
-                    return `<text x="${x + 20}" y="12" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${w.rate}%</text>
-                      <rect x="${x}" y="16" width="40" height="70" rx="5" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
-                      <rect x="${x}" y="${y}" width="40" height="${barH}" rx="4" fill="#16a34a" stroke="#0f172a" stroke-width="1.5"/>
-                      <text x="${x + 20}" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${escapeHtml(w.label)}</text>
-                      <text x="${x + 20}" y="114" text-anchor="middle" font-size="9" fill="#475569">${w.count} voie(s)</text>`;
-                  })
-                  .join("")}
-              </svg>`
-            : `<p style="font-size:12px;color:#475569;">Aucune donnée hebdomadaire.</p>`;
-
-          const tableRows = ascents.length
-            ? ascents
-                .map((a) => {
+          pdfMeta = {
+            sessionDateLabel: effectiveSessionDateLabel,
+            titleLine: `${isFiche ? "Fiche de Suivi Eleve" : "Bilan Eleve"} : ${student.name} (${classe ? classe.name : ""})`,
+            subtitleLine: `Meilleure TOP : ${topPerf.bestRouteLabel} - Niveau max tope : ${topPerf.maxTopGrade} - ${ascents.length} voie(s)`,
+            rightBadge: `Max TOP : ${topPerf.maxTopGrade}`,
+            weekly,
+            columns: [
+              { label: "Date seance", widthRatio: 0.16 },
+              { label: "Seance", widthRatio: 0.25 },
+              { label: "Voie", widthRatio: 0.11 },
+              { label: "Couleur / Cotation", widthRatio: 0.25 },
+              { label: "Hauteur atteinte", widthRatio: 0.23 },
+            ],
+            rows: ascents.length
+              ? ascents.map((a) => {
                   const sObj = state.seances.find((s) => s.id === a.seanceId);
-                  const cMeta = getColorMeta(a.colorName);
                   const hMeta = getHeightMeta(a.heightCode);
-                  return `<tr>
-                    <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;">${escapeHtml(sObj ? sObj.title : "Séance")}</td>
-                    <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;font-weight:800;">#${a.voieNum}</td>
-                    <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;">
-                      <span style="background:${cMeta.hex};color:${cMeta.text};border:1.5px solid #0f172a;padding:2px 8px;border-radius:5px;font-weight:800;">${escapeHtml(a.colorName)}</span>
-                    </td>
-                    <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;font-weight:800;">${escapeHtml(a.grade)}</td>
-                    <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;">
-                      <span style="background:${hMeta.hex};color:${hMeta.text};border:1.5px solid #0f172a;padding:2px 8px;border-radius:5px;font-weight:800;">${escapeHtml(hMeta.code)}</span>
-                    </td>
-                  </tr>`;
+                  return [
+                    sObj ? sObj.date : "-",
+                    sObj ? sObj.title : "Seance",
+                    `#${a.voieNum}`,
+                    `${a.colorName} / ${a.grade}`,
+                    {
+                      text: a.heightCode === "TOP" ? `${hMeta.code} (TOP)` : hMeta.code,
+                      bgRgb: hexToRgb01(hMeta.hex),
+                      fgRgb: hMeta.text === "#ffffff" ? [1, 1, 1] : [0.059, 0.090, 0.165],
+                    }
+                  ];
                 })
-                .join("")
-            : `<tr><td colspan="5" style="border:1.5px solid #0f172a;padding:8px;text-align:center;font-size:12px;">Aucune voie enregistrée.</td></tr>`;
-
-          bodyHtml = `<div style="display:flex;justify-content:space-between;align-items:center;border:2px solid #0f172a;border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:10px;">
-            <div>
-              <div style="font-size:16px;font-weight:900;">Élève : ${escapeHtml(student ? student.name : "")}</div>
-              <div style="font-size:12px;color:#334155;font-weight:700;">Classe : ${escapeHtml(classe ? classe.name : "")} • Périmètre : ${escapeHtml(seanceLabel)}</div>
-            </div>
-            <div style="text-align:right;background:#dcfce7;border:2px solid #0f172a;border-radius:8px;padding:6px 12px;">
-              <div style="font-size:18px;font-weight:900;color:#166534;">${stats.rate}%</div>
-              <div style="font-size:11px;font-weight:700;">Réussite (${stats.count} voies • ${stats.tops} TOP)</div>
-            </div>
-          </div>
-          <div style="border:2px solid #0f172a;border-radius:10px;padding:8px;margin-bottom:10px;">
-            <div style="font-size:12px;font-weight:900;margin-bottom:4px;">Graphique d'évolution par semaine</div>
-            ${chartSvg}
-          </div>
-          <table style="width:100%;border-collapse:collapse;">
-            <thead>
-              <tr style="background:#1e293b;color:#ffffff;font-size:12px;">
-                <th style="border:1.5px solid #0f172a;padding:6px;text-align:left;">Séance</th>
-                <th style="border:1.5px solid #0f172a;padding:6px;">N° Voie</th>
-                <th style="border:1.5px solid #0f172a;padding:6px;">Couleur</th>
-                <th style="border:1.5px solid #0f172a;padding:6px;">Difficulté</th>
-                <th style="border:1.5px solid #0f172a;padding:6px;">Hauteur</th>
-              </tr>
-            </thead>
-            <tbody>${tableRows}</tbody>
-          </table>`;
+              : [["-", "Aucune voie enregistree sur ce perimetre", "-", "-", "-"]],
+          };
+          const prefix = isFiche ? "fiche_suivi_eleve" : "bilan_eleve";
+          fileSlug = `${prefix}_${student.name.toLowerCase().replace(/[^a-z0-9]+/gi, "_")}_${isoDate}`;
         } else {
           const studentsInClass = state.students.filter((s) => s.classeId === classeId);
-          const targetSeanceId = seanceFilterId === "ALL" ? (state.seances[0] ? state.seances[0].id : null) : seanceFilterId;
-          const rows = studentsInClass
-            .map((st) => {
-              const stAsc = state.ascents.filter((a) => a.eleveId === st.id && (!targetSeanceId || a.seanceId === targetSeanceId));
-              const stats = computeStudentSuccessRate(st.id, targetSeanceId);
-              const detail = stAsc
-                .map((a) => {
-                  const cMeta = getColorMeta(a.colorName);
-                  const hMeta = getHeightMeta(a.heightCode);
-                  return `<span style="display:inline-block;margin:1px 2px;padding:1px 5px;border:1px solid #0f172a;border-radius:4px;font-size:10px;font-weight:800;">#${a.voieNum} <span style="background:${cMeta.hex};color:${cMeta.text};padding:0 4px;border-radius:3px;">${escapeHtml(a.colorName)}</span> ${escapeHtml(a.grade)} <span style="background:${hMeta.hex};color:${hMeta.text};padding:0 4px;border-radius:3px;">${escapeHtml(hMeta.code)}</span></span>`;
-                })
-                .join("");
-              return `<tr>
-                <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;font-weight:800;">${escapeHtml(st.name)}</td>
-                <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;font-weight:800;">${stats.count}</td>
-                <td style="border:1.5px solid #0f172a;padding:6px;font-size:12px;text-align:center;font-weight:900;color:#166534;">${stats.rate}%</td>
-                <td style="border:1.5px solid #0f172a;padding:6px;">${detail || '<span style="font-size:11px;color:#64748b;">—</span>'}</td>
-              </tr>`;
-            })
-            .join("");
+          const sessionCols = [
+            { label: "Eleve", widthRatio: 0.22 },
+            { label: "Voies", widthRatio: 0.10 },
+            { label: "Reussite", widthRatio: 0.12 },
+            { label: "Niveau / Hauteur", widthRatio: 0.16 },
+            { label: "Voies (N, Couleur, Cotation, Hauteur)", widthRatio: 0.40 },
+          ];
 
-          bodyHtml = `<div style="border:2px solid #0f172a;border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:10px;">
-            <div style="font-size:16px;font-weight:900;">Bilan de séance — Classe ${escapeHtml(classe ? classe.name : "")}</div>
-            <div style="font-size:12px;color:#334155;font-weight:700;">${escapeHtml(seanceLabel)}</div>
-          </div>
-          <table style="width:100%;border-collapse:collapse;">
-            <thead>
-              <tr style="background:#1e293b;color:#ffffff;font-size:12px;">
-                <th style="border:1.5px solid #0f172a;padding:6px;text-align:left;">Élève</th>
-                <th style="border:1.5px solid #0f172a;padding:6px;">Voies</th>
-                <th style="border:1.5px solid #0f172a;padding:6px;">Réussite</th>
-                <th style="border:1.5px solid #0f172a;padding:6px;text-align:left;">Voies réalisées (N°, Couleur, Difficulté, Hauteur)</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>`;
+          function buildSessionRowsForId(targetSeId) {
+            const sAsc = state.ascents.filter(
+              (a) => a.classeId === classeId && (!targetSeId || a.seanceId === targetSeId)
+            );
+            return {
+              ascCount: sAsc.length,
+              rows: studentsInClass.length
+                ? studentsInClass.map((st) => {
+                    const stAsc = sAsc.filter((a) => a.eleveId === st.id);
+                    const stats = computeStudentSuccessRate(st.id, targetSeId);
+                    const hasTop = stats.tops > 0;
+                    const maxScore = stAsc.reduce((m, a) => Math.max(m, getHeightMeta(a.heightCode).score), -1);
+                    const isLow = stAsc.length > 0 && !hasTop && maxScore <= 0.35;
+                    const heightStatusCell = !stAsc.length
+                      ? { text: "Aucune", bgRgb: [0.973, 0.980, 0.988], fgRgb: [0.392, 0.455, 0.545] }
+                      : hasTop
+                        ? { text: `${stats.tops} TOP`, bgRgb: [0.082, 0.502, 0.239], fgRgb: [1, 1, 1] }
+                        : isLow
+                          ? { text: "Bas (<=D3)", bgRgb: [0.937, 0.267, 0.267], fgRgb: [1, 1, 1] }
+                          : { text: "Intermediaire", bgRgb: [0.980, 0.749, 0.020], fgRgb: [0.059, 0.090, 0.165] };
+
+                    const detailStr = stAsc.length
+                      ? stAsc.map((a) => `#${a.voieNum} ${a.colorName} ${a.grade} [${a.heightCode}]`).join(" | ")
+                      : "Aucune voie";
+                    return [
+                      st.name,
+                      String(stats.count),
+                      `${stats.rate}%`,
+                      heightStatusCell,
+                      detailStr,
+                    ];
+                  })
+                : [["Aucun eleve dans cette classe", "0", "0%", "-", "-"]],
+            };
+          }
+
+          if (!effectiveScope || effectiveScope === "ALL" || Array.isArray(effectiveScope)) {
+            const orderedSeances = [...state.seances]
+              .filter((s) => matchesSessionScope(s.id, effectiveScope))
+              .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+            const scopedDates = orderedSeances.map((s) => s.date).filter(Boolean);
+            const scopedDateRange = scopedDates.length
+              ? `${scopedDates[0]} -> ${scopedDates[scopedDates.length - 1]}`
+              : sessionDateLabel;
+            const allSessionPages = orderedSeances.map((se) => {
+              const built = buildSessionRowsForId(se.id);
+              return {
+                sessionDateLabel: se.date || scopedDateRange,
+                titleLine: `Bilan Seance : ${se.title} (${classe ? classe.name : ""})`,
+                subtitleLine: `Date seance : ${se.date || "-"} - ${built.ascCount} voie(s) au total`,
+                rightBadge: `${studentsInClass.length} eleve(s)`,
+                columns: sessionCols,
+                rows: built.rows,
+              };
+            });
+
+            pdfMeta = {
+              sessionDateLabel: scopedDateRange,
+              titleLine: `Bilan Seances / Classe : ${classe ? classe.name : ""}`,
+              subtitleLine: `Seances selectionnees (${orderedSeances.length}) - 1 page par seance`,
+              rightBadge: `${orderedSeances.length} seance(s)`,
+              studentPages: allSessionPages.length ? allSessionPages : null,
+              columns: sessionCols,
+              rows: [["Aucune seance", "0", "0%", "-", "-"]],
+            };
+          } else {
+            const targetSeanceId = effectiveScope;
+            const targetSeanceObj = state.seances.find((s) => s.id === targetSeanceId) || seanceObj;
+            const targetSeanceLabel = targetSeanceObj
+              ? `${targetSeanceObj.title} (${targetSeanceObj.date})`
+              : seanceLabel;
+            const targetSeanceDate = targetSeanceObj ? targetSeanceObj.date : sessionDateLabel;
+            const built = buildSessionRowsForId(targetSeanceId);
+            pdfMeta = {
+              sessionDateLabel: targetSeanceDate,
+              titleLine: `Bilan Seance / Classe : ${classe ? classe.name : ""}`,
+              subtitleLine: `Seance : ${targetSeanceLabel} - ${built.ascCount} voie(s) au total`,
+              rightBadge: `${studentsInClass.length} eleve(s)`,
+              weekly: null,
+              columns: sessionCols,
+              rows: built.rows,
+            };
+          }
+          const clsSlug = (classe ? classe.name : "classe").toLowerCase().replace(/[^a-z0-9]+/gi, "_");
+          fileSlug = `bilan_seance_${clsSlug}_${isoDate}`;
         }
 
-        printArea.innerHTML = `<div style="border-bottom:3px solid #0f172a;padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div style="font-size:20px;font-weight:900;">🧗‍♂️ Suivi de grimpe — Fiche Bilan EPS</div>
-            <div style="font-size:11px;color:#475569;font-weight:700;">Édité le ${new Date().toLocaleDateString("fr-FR")}</div>
-          </div>
-          <div style="font-size:12px;font-weight:800;background:#e2e8f0;border:1.5px solid #0f172a;padding:4px 8px;border-radius:6px;">🏔️ Montagne EPS</div>
-        </div>
-        <div style="margin-bottom:10px;">
-          <div style="font-size:11px;font-weight:800;margin-bottom:4px;">Dégradé des hauteurs (Sol = Rouge → TOP = Vert) :</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;">${heightScaleLegend}</div>
-        </div>
-        ${bodyHtml}`;
-
-        addLog(`Génération / impression PDF du bilan (${state.bilanMode}).`);
+        const pdfBytes = buildPdfBytesFromBilanData(pdfMeta);
+        downloadPdfBlob(pdfBytes, `${fileSlug}.pdf`);
+        addLog(`Export PDF genere : ${fileSlug}.pdf`);
         saveState();
-        window.print();
+        showToast(`Bilan exporté en PDF (${fileSlug}.pdf).`, "success");
       }
 
       function mergeImportedPayload(importedPayload) {
@@ -1782,6 +2705,48 @@
         showToast(`Séance "${title}" ajoutée.`, "success");
       }
 
+      function startEditSeance(seanceId) {
+        state.editingSeanceId = seanceId;
+        renderClassesManager();
+        setTimeout(() => {
+          const inp = document.querySelector(`[data-edit-seance-title-input="${seanceId}"]`);
+          if (inp) {
+            inp.focus();
+            inp.select();
+          }
+        }, 30);
+      }
+
+      function cancelEditSeance() {
+        state.editingSeanceId = null;
+        renderClassesManager();
+      }
+
+      function saveEditedSeance(seanceId) {
+        const se = state.seances.find((s) => s.id === seanceId);
+        if (!se) return;
+        const titleEl = document.querySelector(`[data-edit-seance-title-input="${seanceId}"]`);
+        const dateEl = document.querySelector(`[data-edit-seance-date-input="${seanceId}"]`);
+        const nextTitle = (titleEl ? titleEl.value : se.title).trim();
+        const nextDate = (dateEl ? dateEl.value : se.date).trim() || se.date;
+        if (!nextTitle) {
+          showToast("L'intitulé de la séance ne peut pas être vide.", "error");
+          return;
+        }
+        const prevTitle = se.title;
+        se.title = nextTitle;
+        se.date = nextDate;
+        state.editingSeanceId = null;
+        addLog(`Modification de la séance "${prevTitle}" → "${nextTitle}" (${nextDate}).`);
+        saveState();
+        renderClassesManager();
+        renderGrimpeView();
+        if (state.activeTab === "bilans") {
+          renderBilans();
+        }
+        showToast(`Séance mise à jour : "${nextTitle}".`, "success");
+      }
+
       function deleteSeance(seanceId) {
         if (state.seances.length <= 1) {
           showToast("Au moins une séance doit rester disponible.", "error");
@@ -1847,16 +2812,35 @@
               : `<div class="text-xs text-roche-500 font-semibold">Aucun élève dans cette classe.</div>`
           }`;
 
+        const editingId = state.editingSeanceId || "";
         seancesBox.innerHTML = state.seances
-          .map(
-            (se) => `<div class="p-2.5 rounded-xl bg-roche-50 border-2 border-roche-900 flex items-center justify-between gap-2">
-              <div>
-                <div class="font-black text-xs sm:text-sm">${escapeHtml(se.title)}</div>
+          .map((se) => {
+            if (se.id === editingId) {
+              return `<div class="p-2.5 rounded-xl bg-amber-50 border-2 border-roche-900 space-y-2">
+                <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                  <input type="text" data-edit-seance-title-input="${escapeHtml(se.id)}" value="${escapeHtml(se.title)}"
+                    class="flex-1 p-2 rounded-lg border-2 border-roche-900 bg-white font-bold text-xs sm:text-sm" />
+                  <input type="date" data-edit-seance-date-input="${escapeHtml(se.id)}" value="${escapeHtml(se.date || "")}"
+                    class="p-2 rounded-lg border-2 border-roche-900 bg-white font-bold text-xs sm:text-sm" />
+                </div>
+                <div class="flex items-center justify-end gap-1.5">
+                  <button type="button" data-save-seance="${escapeHtml(se.id)}" class="pop-pill px-2.5 py-1 rounded-lg bg-emerald-400 text-roche-900 text-xs font-black">✓ Valider</button>
+                  <button type="button" data-cancel-seance="${escapeHtml(se.id)}" class="pop-pill px-2.5 py-1 rounded-lg bg-white text-roche-900 text-xs font-black">Annuler</button>
+                </div>
+              </div>`;
+            }
+            return `<div class="p-2.5 rounded-xl bg-roche-50 border-2 border-roche-900 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-black text-xs sm:text-sm truncate">${escapeHtml(se.title)}</div>
                 <div class="text-[11px] font-bold text-roche-600">${escapeHtml(se.date)}</div>
               </div>
-              <button type="button" data-delete-seance="${escapeHtml(se.id)}" class="text-xs font-black px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-roche-900">Suppr.</button>
-            </div>`
-          )
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-seance="${escapeHtml(se.id)}" title="Modifier l'intitulé et la date" aria-label="Modifier la séance"
+                  class="text-xs font-black px-2.5 py-1 rounded-lg bg-amber-200 text-roche-900 border border-roche-900">✏️ Modifier</button>
+                <button type="button" data-delete-seance="${escapeHtml(se.id)}" class="text-xs font-black px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-roche-900">Suppr.</button>
+              </div>
+            </div>`;
+          })
           .join("");
       }
 
@@ -1998,6 +2982,18 @@
           deleteStudent(btn.getAttribute("data-delete-student"));
           return;
         }
+        if (btn.hasAttribute("data-edit-seance")) {
+          startEditSeance(btn.getAttribute("data-edit-seance"));
+          return;
+        }
+        if (btn.hasAttribute("data-save-seance")) {
+          saveEditedSeance(btn.getAttribute("data-save-seance"));
+          return;
+        }
+        if (btn.hasAttribute("data-cancel-seance")) {
+          cancelEditSeance();
+          return;
+        }
         if (btn.hasAttribute("data-delete-seance")) {
           deleteSeance(btn.getAttribute("data-delete-seance"));
           return;
@@ -2008,11 +3004,24 @@
         else if (id === "quickNewSessionBtn") quickNewSession();
         else if (id === "saveAscentBtn") recordAscent();
         else if (id === "unlockTeacherBtn") unlockTeacherSpace();
+        else if (id === "btnModeFiche") setBilanMode("fiche");
         else if (id === "btnModeStudent") setBilanMode("student");
         else if (id === "btnModeSession") setBilanMode("session");
         else if (id === "btnModeSave") setBilanMode("save");
         else if (id === "exportPdfBtn") prepareAndPrintPdf();
+        else if (id === "exportAllIndividualPdfBtn") exportFullClassBySessionPdf();
         else if (id === "toggleQrBtn") toggleQrPanel();
+        else if (id === "selectAllSessionsBtn") {
+          selectedSessionIds = state.seances.map((s) => s.id);
+          renderBilans();
+        }
+        else if (id === "clearSessionsSelectionBtn") {
+          selectedSessionIds = [];
+          const selSeance = document.getElementById("bilanSeanceSelect");
+          if (selSeance) selSeance.value = "ALL";
+          renderBilans();
+        }
+        else if (id === "exportFullBySessionPdfBtn") exportFullClassBySessionPdf();
         else if (id === "closeQrBtn") document.getElementById("qrBilanBox").classList.add("hidden");
         else if (id === "saveNewPinBtn") updateTeacherPin();
         else if (id === "exportJsonBtn") exportJsonBackup();
@@ -2062,7 +3071,27 @@
 
         document.getElementById("bilanClasseSelect").addEventListener("change", renderBilans);
         document.getElementById("bilanEleveSelect").addEventListener("change", renderBilans);
-        document.getElementById("bilanSeanceSelect").addEventListener("change", renderBilans);
+        document.getElementById("bilanSeanceSelect").addEventListener("change", () => {
+          selectedSessionIds = [];
+          renderBilans();
+        });
+        document.addEventListener("change", (e) => {
+          const cb = e.target && e.target.matches ? e.target.matches('input[type="checkbox"][data-multi-seance-id]') : false;
+          if (!cb) return;
+          const sid = e.target.getAttribute("data-multi-seance-id");
+          if (e.target.checked) {
+            if (!selectedSessionIds.includes(sid)) selectedSessionIds.push(sid);
+          } else {
+            selectedSessionIds = selectedSessionIds.filter((x) => x !== sid);
+          }
+          const selSeance = document.getElementById("bilanSeanceSelect");
+          if (selSeance && selectedSessionIds.length === 1) {
+            selSeance.value = selectedSessionIds[0];
+          } else if (selSeance && selectedSessionIds.length > 1) {
+            selSeance.value = "ALL";
+          }
+          renderBilans();
+        });
         document.getElementById("importJsonInput").addEventListener("change", importJsonBackup);
 
         document.getElementById("newClasseNameInput").addEventListener("keydown", (e) => {
@@ -2071,6 +3100,21 @@
         document.getElementById("manageClasseSelect").addEventListener("change", renderClassesManager);
         document.getElementById("newStudentNameInput").addEventListener("keydown", (e) => {
           if (e.key === "Enter") addStudentToClass();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (!state.editingSeanceId) return;
+          const sid = state.editingSeanceId;
+          const isEditInput = e.target && e.target.matches &&
+            (e.target.matches(`[data-edit-seance-title-input="${sid}"]`) || e.target.matches(`[data-edit-seance-date-input="${sid}"]`));
+          if (!isEditInput) return;
+          if (e.key === "Enter") {
+            e.preventDefault();
+            saveEditedSeance(sid);
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            cancelEditSeance();
+          }
         });
 
         window.addEventListener("online", updateLocalBadge);
