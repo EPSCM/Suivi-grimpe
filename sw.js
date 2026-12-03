@@ -1,4 +1,4 @@
-const CACHE_NAME = "suivi-de-grimpe-v5-cache-2";
+const CACHE_NAME = "suivi-de-grimpe-local-v4";
 
 const CORE_ASSETS = [
   "./",

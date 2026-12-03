@@ -1,7 +1,7 @@
 {
   "name": "Suivi de grimpe — EPS Montagne",
   "short_name": "Suivi grimpe",
-  "description": "Application EPS de suivi d'escalade (13 voies de 4+ à 7a, hauteurs Sol à TOP, bilans PDF et QR code) avec mode hors-ligne et synchro Supabase.",
+  "description": "Application EPS de suivi d'escalade (13 voies de 4+ à 7a, hauteurs Sol à TOP) avec sauvegarde locale et onglets Bilans et Classes accessibles après déverrouillage enseignant.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
